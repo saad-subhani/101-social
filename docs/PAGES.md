@@ -1,0 +1,47 @@
+# Route and page map
+
+Use canonical clean slugs below; this original site does not need to mirror reference URL structure. Feature scopes are proposals pending service owner confirmation. Pages exposing unfinished content may be development-only or noindexed until approved.
+
+| Route | Page | Modules |
+|---|---|---|
+| / | Home | See HOMEPAGE.md |
+| /services | Services hub | Lead, offering cards, engagement models, FAQ, CTA |
+| /services/influencer-campaigns | Influencer campaigns | Goals, creative plan, creator sourcing, deliverables, compliance, CTA |
+| /services/creator-sourcing | Creator & celebrity partnerships | Tier/fit criteria, selection process, outreach, CTA |
+| /services/content-production | Creative and creator content | Formats, production stages, usage rights, samples, CTA |
+| /services/paid-social | Paid amplification | Strategy, authorized account access, testing, reporting, CTA |
+| /services/ambassadors-affiliates | Longer-term partnerships | Ambassador vs affiliate options, deliverables, CTA |
+| /services/events-activations | Experiential | Activation planning, on-site creator coverage, execution, CTA |
+| /services/process | Process | Process phases, brand responsibilities, sample deliverable summaries, CTA |
+| /services/measurement | Reporting & measurement | Definitions, data sources, reporting cadence, attribution caveats, CTA |
+| /platforms/instagram | Instagram | Reels/stories/feed capabilities, sample formats, FAQ |
+| /platforms/tiktok | TikTok | Short-form native content, discovery/testing, FAQ |
+| /platforms/youtube | YouTube | Shorts and longer integration formats, FAQ |
+| /work | Work | Filterable list/grid of published work or illustrative concepts |
+| /work/[slug] | Case study | Approved client, objective, approach, execution, results, gallery, related case |
+| /about | About | Agency purpose, approach, differentiators, approved team and details |
+| /insights | Insights | Articles, optional category filter, lead + index |
+| /insights/[slug] | Article | Title, summary, date, original content, author (verified), related |
+| /news | News | Approved announcements, otherwise meaningful empty state |
+| /contact | Brand inquiry | Campaign brief form and preview, creator route link |
+| /creators | Creator application | Application form, submission state, FAQs |
+| /press | Press | Press inquiries, approved downloadable brand assets (if present) |
+| /privacy | Privacy | Owner-approved privacy notice |
+| /terms | Terms | Owner-approved terms |
+| /not-found | 404 UI | Accessible message, links home and services (Next not-found.tsx; not a public explicit route) |
+
+## Shared template patterns
+ServiceDetail: Breadcrumb -> Hero -> outcomes -> what is included -> process -> relevant approved work -> FAQs -> campaign CTA. Content in a single typed data file; individual tone/images per service, not a copy/pasted landing page.
+PlatformDetail: channel-specific goals, formats, creator selection considerations, collaboration examples, campaign CTA. Do not imply partnerships/certifications with platforms.
+CaseStudy: a wide campaign poster, main objective and narrative; only include verified data. Optional video with controls/captions. All media must match that project and have permission. Add related Work links.
+InsightArticle: one H1, content headings, date only if real, linked source references and relevant author; use sanitized trusted content. Never scrape articles or duplicate competitor text.
+News: publish original updates only; no imported press coverage that implies 101 Social was featured.
+
+## Filter implementation
+List work categories from published items, default “All”. Query string `?category=` optional; validate allowed values, fallback to all. Filter by category on client or server, show explicit empty state, preserve keyboard focus. No invented categories for hidden items. Filter labels convey selected state; page still meaningful without JS.
+
+## Navigation
+Desktop services grouping: Campaigns (campaigns, sourcing, ambassadors), Creative (content, events), Growth (paid social, measurement), Process and Platforms. Compact mobile disclosure groups. Header CTA /contact. Footer links to core routes and creator/press; omit nonexistent legal/social links until approved in production, with legal approval a launch gate.
+
+## Missing-content handling
+Data status: draft | published. Draft cases/articles inaccessible in production (404). No placeholder page titles indexed. Use generateStaticParams, dynamicParams=false where supported and appropriate, or explicitly call notFound for unknown/unpublished slugs. Publish service/platform pages only after offering validation. Use original article/case content.

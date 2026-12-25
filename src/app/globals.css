@@ -1,0 +1,161 @@
+/*
+ * 101 Social — global foundation styles.
+ * Design tokens are proposals from docs/DESIGN-SYSTEM.md and are finalized
+ * with the Phase 2 style frame. Breakpoints: 480, 768, 1024, 1280, 1536px.
+ */
+:root {
+  color-scheme: light;
+
+  /* Colour */
+  --ink: #17231f;
+  --paper: #f7f6f0;
+  --white: #ffffff;
+  --accent: #ddfc67;
+  --muted: #50605a;
+  --line: #d9ded5;
+  --dark-muted: #c3ccc3;
+  --error: #a12626;
+
+  /* Typography */
+  --font-heading: "Manrope", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --text-h1: clamp(2.75rem, 6.6vw, 6.75rem);
+  --text-h2: clamp(2rem, 4.5vw, 4rem);
+  --text-h3: clamp(1.375rem, 2.4vw, 2rem);
+  --text-body: clamp(1rem, 0.35vw + 0.9rem, 1.125rem);
+  --text-small: 0.875rem;
+  --text-label: 0.8125rem;
+
+  /* Spacing */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 8rem;
+
+  /* Layout */
+  --container-max: 90rem;
+  --gutter: clamp(1rem, 4.3vw, 4.5rem);
+  --section-space: clamp(3rem, 8vw, 7rem);
+
+  /* Shape */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --radius-pill: 999px;
+
+  /* Motion — applied in later phases; reduced-motion rules live below. */
+  --duration-micro: 160ms;
+  --duration-standard: 260ms;
+  --duration-entrance: 600ms;
+  --ease-out: ease-out;
+  --ease-standard: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --stagger: 70ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus-color, var(--ink));
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,29 @@
+# SEO, accessibility and deployment
+
+## On-page SEO
+- Each released page: unique title, useful meta description, canonical URL built from actual approved site origin, one meaningful H1, logical headings, descriptive links and image alt.
+- Original service descriptions targeting natural user intent: influencer marketing, creator partnerships, campaign strategy, creator content and relevant platforms. No keyword stuffing or copied articles.
+- Use Next Metadata API, open graph, social preview images from approved assets. No fake business location keywords or false claims.
+- Link internal relevant services/work/insights; BreadcrumbList JSON-LD on meaningful detail pages if actual breadcrumbs shown.
+- Organization schema: name and known URL/logo only, approved contacts/sameAs once available. No LocalBusiness/PostalAddress until verified. No fabricated reviews, ratings, awards, locations or team members. Validate structured data with appropriate tools.
+- sitemap.ts includes only canonical, published, indexable routes with known site URL. robots.ts permits real production pages and references the sitemap; exclude API and preview routes. Protect draft/preview content: noindex is not access control.
+- Unknown content slugs should return genuine 404. Use redirects only if mapping existing 101 Social URLs, never competitor routes. Avoid redirects to reference domain.
+
+## Accessibility
+- Target WCAG 2.2 AA: headings/landmarks, skip link, contrast, keyboard access, visible focus, labels, meaningful control semantics, dialog focus management, reduced motion, captions/alt and error announcements.
+- Use native buttons for actions and anchors for navigation. Form fields get explicitly associated labels; don't rely on placeholders as labels.
+- No autoplay audio, keyboard traps, flashing, fixed overlays obscuring content or interactions requiring hover.
+- Test axe and manual keyboard/zoom/screen-reader smoke; automated checks alone are not enough.
+
+## Performance budgets (targets, not measured)
+- Representative mobile Lighthouse: performance >= 90 where practical, accessibility >= 95; field CWV targets LCP <= 2.5s, INP <= 200ms, CLS <= .1 (75th percentile; field data only after real traffic).
+- Initial content payload avoid large unnecessary JS or media; prioritize actual LCP, split client code by route; defer below-fold and optional videos.
+- Keep first screen static-first; avoid loading full showreel in initial route. Reserve dimensions for every media block. Use next/font/local and optimized next/image.
+- Measure with Lighthouse/profiling on production build, throttled mobile; record date/device/throttling and actual numbers. Do not fabricate scores.
+
+## Deployment
+- Build on clean checkout with npm ci, lint, typecheck and e2e tests, then npm run build. Verify production start.
+- Vercel project/root and Node.js version aligned with selected supported Next release; preview URLs protected/noindexed. Set server-only env variables and verify form transport on staging.
+- Connect actual domain only after owner provides it; set correct site canonical and DNS. Verify TLS, www preference, sitemap and redirects. Do not guess a domain or email.
+- Review privacy/terms for actual jurisdiction and data processing with owner; do not import competitor terms. Enable analytics/consent only where required and configured based on owner/legal review.
+- Smoke test deployment: home, services, published work, inquiry form, sitemap, robots, 404 and image optimizer. Confirm no placeholder business details indexed and no broken social links. Submit sitemap to Search Console only when domain ownership and production approval are in place.
