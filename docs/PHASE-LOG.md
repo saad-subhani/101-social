@@ -1,6 +1,6 @@
 # Phase log — 101 Social
 
-Only completed phases are marked done below. All command results and browser checks are from the date and environment stated. The owner-approved 10-phase sequence takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`; Phase 1 and Phase 2 scopes were approved before implementation. Phase 2 is awaiting owner review before Phase 3.
+Only completed phases are marked done below. All command results and browser checks are from the date and environment stated. The owner-approved 10-phase sequence takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`; Phase 1 and Phase 2 scopes were approved before implementation, and Phase 3 was approved after Phase 2 review. Phase 3 is awaiting owner review before Phase 4.
 
 ## Phase 1 — Foundation scaffold, tokens, route matrix and evidence
 
@@ -121,7 +121,7 @@ Phase 2: full visual style frame and asset preparation, including approval of pa
 
 ## Phase 2 — Visual style frame, typography, responsive shell and media audit
 
-- **Status:** Complete — awaiting owner review before Phase 3
+- **Status:** Complete — approved by owner; Phase 3 followed
 - **Date:** 26 December 2026
 - **Environment:** Windows, Node.js 26.1.0, npm 11.13.0, Git 2.54.0, Chromium (Playwright 1.66.1), Next.js 16.5.3 production server
 - **Scope approved:** Owner approved Phase 2: full visual style frame, self-hosted typography, responsive layout shell (header/menus/footer), media audit and consent approach. No final homepage, inner page content, forms or production media were built.
@@ -237,5 +237,119 @@ Phase 3: original homepage — replace the `noindex` style frame at `/` with app
 
 ---
 
+## Phase 3 — Original homepage, honest illustrative sections and review evidence
+
+- **Status:** Complete — awaiting owner review before Phase 4
+- **Date:** 26 December 2026
+- **Environment:** Windows, Node.js 26.1.0, npm 11.13.0, Git 2.54.0, Chromium (Playwright 1.66.1), Next.js 16.5.3 production server
+- **Scope approved:** Owner approved proceeding to Phase 3 after reviewing Phase 2. Scope: replace the `noindex` style frame at `/` with the original homepage per `docs/HOMEPAGE.md`, honest media states, responsive behaviour and verified motion. No inner-page templates, forms, API routes or production media were built. All routes stay `noindex, nofollow`.
+
+### Scope delivered
+- Replaced the Phase 2 visual style frame at `/` with the original draft homepage in `src/app/(site)/page.tsx` + `page.module.css`, driven by a new typed draft content module `src/content/home.ts`.
+- **Sections shipped:** preview strip (“Phase 3 · Homepage review”); hero with two `MediaFrame` placeholders; white “What we do” (3 pillars + proposed platform names as plain text links, no partner strip while approved partners are empty); paper “Selected work” staggered gallery with 3 clearly labelled illustrative concepts and no case links; ink process band (4 phases + `capabilities-strategy` placeholder); white service discovery (6 proposed service cards + pending-confirmation note); paper About (draft story, 3 beliefs, trust modules hidden while empty); omitted Insights section; closing CTA; existing shared footer. The `data-section` blocks are hero, what-we-do, selected-work, approach, services, about and closing-cta.
+- **Honest illustrative work:** concepts are capability types (Product storytelling, Coordinated launch moments, Always-on creator series). Each is marked “Illustrative concept” and “Capability example only — not a client case.” and carries no client name, metric, result, quote or link. Pillar and service links point only to reserved internal holding routes.
+- **Placeholders:** extended `MediaFrame` with a `wide` 3:2 ratio and used 6 placeholders on the homepage mapped to manifest slot ids `hero-portrait` (4:5), `hero-campaign` (16:9), `work-feature-01` (3:2), `work-feature-02` (4:5), `work-feature-03` (3:2) and `capabilities-strategy` (4:5). No `<img>`, `<video>`, `<iframe>`, canvas or play control is rendered.
+- **Conditional trust/Insights:** testimonials, partners and awards only render when `src/content/trust.ts` contains `published` entries; all three arrays remain empty, so the modules are hidden. The Insights section is omitted while no published original articles exist. No code links to `/insights` from the homepage.
+- **Metadata and status wording:** homepage title `Creator-led influencer marketing` (renders `Creator-led influencer marketing | 101 Social`), root default title `101 Social — Creator-led influencer marketing`, description updated; robots stay `noindex, nofollow`. Holding pages now show “Holding page · Phase 3”, “Back to the homepage” and “View the homepage”; footer/drawer notes, 404/error copy and the `/services/process` preview reference the Phase 3 homepage.
+- **Tests/tooling:** deleted `tests/style-frame.spec.ts` and `scripts/capture-phase-2.mjs`; added `tests/homepage.spec.ts` (5 tests) and `scripts/capture-phase-3.mjs` (`capture:phase-3`); updated `tests/holding-pages.spec.ts` and `tests/shell.spec.ts`; replaced the Phase 2 capture script entry in `package.json`; refreshed `docs/MEDIA-AUDIT.md` and media README wording; added 10 Phase 3 screenshots under `docs/screenshots/phase-3/`.
+- **Tablet polish:** after the first visual review, the process-band portrait placeholder was capped at `max-inline-size: 28rem` from `48rem` and reset to `none` at `64rem`; tests and captures were re-run on the final code.
+
+### Implemented files (actual)
+```text
+src/app/
+  layout.tsx                 root noindex metadata; draft homepage default title; local Manrope/Inter
+  globals.css                token comment updated to Phase 3 usage; tokens unchanged
+  not-found.tsx              404 copy and “Back to the homepage” link
+  error.tsx                  error boundary copy and “Back to the homepage” link
+  (site)/
+    page.tsx                 Phase 3 original draft homepage (server component except Reveal islands)
+    page.module.css          original homepage section/grid styles + tablet process-media cap
+src/components/
+  media/MediaFrame/          added `wide` (3:2) ratio; abstract CSS/SVG “Media pending” placeholders
+  routes/RouteHoldingPage/   “Holding page · Phase 3”, homepage back/view links
+  shell/SiteFooter/          Phase 3 preview note
+  shell/SiteHeader/          Phase 3 drawer note
+src/config/
+  navigation.ts              comment updated for homepage + holding targets
+  route-previews.ts          process preview copy references the homepage
+src/content/home.ts          NEW: typed Phase 3 draft homepage copy, pillars, concepts, steps, services, beliefs
+scripts/
+  audit-media.mjs            report wording updated for Phase 3 homepage
+  capture-phase-3.mjs        NEW: 10-shot production capture -> docs/screenshots/phase-3/
+tests/
+  homepage.spec.ts           NEW: 5 Phase 3 homepage tests (replaces style-frame.spec.ts)
+  holding-pages.spec.ts      updated Phase 3 labels/homepage link/404 wording/unknown-route example
+  shell.spec.ts              describe label only
+  site-config.spec.ts        unchanged
+public/media/
+  README.md, fonts/README.md status wording updated to Phase 3
+```
+Deleted: `scripts/capture-phase-2.mjs`, `tests/style-frame.spec.ts`. No routes were added or removed.
+
+### Routes produced by the production build
+| Route | Type | Phase 3 behaviour |
+|---|---|---|
+| `/` | Static prerender | 200; original draft homepage, `noindex, nofollow`; 7 sections + preview strip; 6 media placeholders |
+| 18 holding routes | Static prerenders | 200; `noindex`, “Holding page · Phase 3”, one visible H1, internal-only links, no forms. Routes: `/services`, `/services/{influencer-campaigns,creator-sourcing,content-production,paid-social,ambassadors-affiliates,events-activations,process,measurement}`, `/platforms/{instagram,tiktok,youtube}`, `/work`, `/about`, `/insights`, `/contact`, `/creators`, `/press` |
+| `/_not-found` | Next.js internal | 404 UI for unknown paths; `noindex`, accessible heading, “Back to the homepage” link |
+| `/icon.svg` | Static asset | 200; provisional original geometric favicon, not approved brand media |
+
+Next.js reported 22/22 static pages generated with the same route list as Phase 2. No API routes, forms, sitemap, robots file, Open Graph images, schema, `/news`, `/privacy`, `/terms`, `/work/[slug]` or `/insights/[slug]` exist.
+
+### Commands executed and actual results
+| Command | Result |
+|---|---|
+| `npm run lint` | Exit 0; no findings |
+| `npm run typecheck` | Exit 0; no findings |
+| `npm run audit:media` | Exit 0; `37 slots / downloaded: 2 / pending_approval: 35 / errors: 0, warnings: 0`; report written to `docs/MEDIA-AUDIT.md` |
+| `npm run test:e2e` (first full run) | Exit 0; Next.js 16.5.3 production build: compiled in 1259ms, TypeScript 7.6s, 22/22 static pages in 2.0s; Playwright Chromium **19 passed** |
+| `npm run test:e2e` (final run after tablet polish) | Exit 0; compiled in 751ms, TypeScript 4.4s, 22/22 static pages in 1387ms; Playwright Chromium **19 passed (21.9s)** |
+| `npm run start -- --hostname 127.0.0.1 --port 3100` then `npm run capture:phase-3` | Capture printed `404 status: 404` and `Captured Phase 3 screenshots in docs\screenshots\phase-3`; no browser console/page errors; production server stopped afterward |
+
+### Playwright coverage (19 passing tests)
+- `tests/homepage.spec.ts` — 5 tests: (1) honest homepage structure — HTTP 200, title `Creator-led influencer marketing | 101 Social`, `robots` noindex/nofollow, one H1 “Make culture your next campaign.”, preview-strip copy, all 7 `data-section` blocks and H2 headings, exact CSS token values, internal hero/closing/work/process/about CTA hrefs, 3 pillars with exact service routes, 3 illustrative concepts each marked “Illustrative concept” and “Capability example only” with zero links, no `/work/` case links, proposed platform panel with warning copy and 3 platform routes, 4 process steps, 6 service cards with exact routes, pending note, no Insights section, no approved testimonial/award/partner modules, no blockquote or `/insights` link in main, no fabricated proof words, exactly 6 `figure` placeholders containing “Media pending” with captions, no `img/video/iframe/canvas`, no play/watch buttons, no `mailto:`/`tel:`/`wa.me`/external links, no form controls, no “101digital” in body text, footer year `© 2026 101 Social` and approved footer links, no external requests, no console/page errors; (2) self-hosted Manrope + Inter with loaded font faces and no remote font requests; (3) key foreground/background pairs meet WCAG AA (≥4.5:1) across hero, header CTA, footer, dark process band, services, platform links, pending note and closing; (4) Reveal with JS (pending → visible, opacity 1), no-JS (static/visible) and reduced motion (static/visible, collapsed transition durations, `scroll-behavior: auto`); (5) no horizontal overflow at 320, 360, 390, 480, 768, 1024, 1280, 1440, 1920px with heading size > 40px and header height > 44px.
+- `tests/shell.spec.ts` — 6 tests (unchanged behaviour): desktop Services/Contact menus open and close via Escape/outside/route change/focus leaving, with focus restored; sticky header compacts and marks active route; mobile drawer focus trap, scroll lock, Escape/Close/backdrop close and focus restoration; tablet backdrop close and navigation; footer approved links only with no placeholder links; skip link first tab stop jumping to `#main-content`.
+- `tests/holding-pages.spec.ts` — 6 tests: navigation config covers exactly `/` + 18 reserved routes; all 19 hrefs return 200 with `noindex`, one visible H1, no forms and only internal links; holding page explains status with “Holding page · Phase 3”, “Back to the homepage” and updated process preview copy; inquiry holding pages collect nothing; representative holding pages do not overflow at 320/768px; unknown route `/phase-3-unknown-route` returns real HTTP 404 with `noindex`, homepage wording and working “Back to the homepage” link.
+- `tests/site-config.spec.ts` — 2 tests (unchanged): unfilled business details stay pending and never become links; guard rejects blank/bracketed values and accepts configured values.
+
+### Screenshots and manual checks
+All screenshots are the project's own Phase 3 build, captured from the production server on `http://127.0.0.1:3100` and stored under `docs/screenshots/phase-3/`:
+
+| File | Viewport | Dimensions |
+|---|---|---|
+| `home-desktop-top.png` | 1440×900 | 1440×900 |
+| `home-desktop-full.png` | 1440×900 | 1440×8572 |
+| `home-tablet-top.png` | 768×1024 | 768×1024 |
+| `home-tablet-full.png` | 768×1024 | 768×8613 |
+| `home-mobile-top.png` | 390×844 | 390×844 |
+| `home-mobile-full.png` | 390×844 | 390×11447 |
+| `services-menu-open.png` | 1440×900 | 1440×900 |
+| `mobile-drawer-open.png` | 390×844 | 390×844 |
+| `holding-page-desktop.png` | 1440×900 | 1440×900 |
+| `not-found-desktop.png` | 1440×900 | 1440×900 |
+
+- First capture had tablet full height 8931px; after capping the process placeholder at tablet widths the final recapture measured 8613px. Final desktop, tablet and mobile full pages plus hero tops, Services mega-menu, mobile drawer, holding page and 404 were visually reviewed via section crops.
+- Automated checks confirmed no horizontal overflow across 9 widths, no external requests, no remote fonts and no browser console/page errors on `/`; the 404 route returned HTTP 404 in the capture run.
+- **Not yet run:** Firefox, WebKit, automated axe, real 200% browser zoom, screen-reader smoke, real-device testing, Lighthouse/performance measurements, full-site responsive QA with real media/content, form/API tests. No unverified claim is made for these.
+
+### Media
+- **Manifest slots:** 37 total. **Downloaded fonts:** 2. **Pending approval:** 35. **Approved photography/video/logo/proof media:** 0. **Audit errors/warnings:** 0/0.
+- The two downloaded files remain the open-source Manrope (`public/media/fonts/manrope.woff2`, 24,532 bytes, SHA-256 `8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e`) and Inter (`public/media/fonts/inter.woff2`, 48,368 bytes, SHA-256 `7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90`) WOFF2 files under SIL OFL 1.1, with license texts beside them.
+- Homepage placeholders are original CSS/SVG `MediaFrame` blocks labelled “Media pending” with captions, mapped to manifest ids `hero-portrait`, `hero-campaign`, `work-feature-01`, `work-feature-02`, `work-feature-03` and `capabilities-strategy`. No `<img>`, `<video>`, `<iframe>`, play control, client logo or fake work is rendered.
+- All 35 non-font slots remain `pending_approval`; `public/media` was not changed beyond README wording. `docs/MEDIA-AUDIT.md` regenerated with the Phase 3 homepage wording.
+
+### Open issues and decisions carried forward
+- Owner review/sign-off of Phase 3 homepage copy and layout (D-09) and Phase 2 working defaults (palette, fonts, wordmark/favicon, shell, motion).
+- 35 media/proof slots blocked on approvals and releases; trust modules hidden while empty; Insights section omitted pending original published articles.
+- Unresolved owner decisions (full list with IDs in root `change.md`): role/placement of “101digital”; confirmed services/platforms and launch route set; media source model, releases, permissions and budgets; legal/contact/domain/team/location details; privacy/terms/consent/analytics; form provider, recipient, spam protection and privacy wording; verified work/trust/team data; browser/axe/zoom/device/performance QA scope; ESLint 9 deprecation/upgrade path; deployment plan.
+- Holding-page Playwright assertions deliberately expect Phase 3 holding labels and no forms and must be updated as real pages and forms arrive.
+- No sitemap, robots file, canonicals, Open Graph images, schema or indexing; all responses stay `noindex, nofollow`.
+- ESLint 9.39.5 remains clean for the peer tree but prints a deprecation notice on install.
+
+### Next step (await approval)
+Phase 4: reusable service, platform and About page templates with original draft content (per the phase sequence), subject to owner confirmation of which offerings/routes are real and review of `change.md`. Do not begin Phase 4 until the owner explicitly approves Phase 3.
+
+---
+
 ## Later phases
-Not started (Phase 3 onward). Add one entry per approved phase using the same structure and actual evidence only.
+Not started (Phase 4 onward). Add one entry per approved phase using the same structure and actual evidence only.

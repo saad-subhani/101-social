@@ -27,11 +27,11 @@ const inter = localFont({
  */
 export const metadata: Metadata = {
   title: {
-    default: "101 Social — Visual style frame",
+    default: "101 Social — Creator-led influencer marketing",
     template: "%s | 101 Social",
   },
   description:
-    "Internal Phase 2 visual style frame and responsive layout preview for 101 Social. Not the final public homepage.",
+    "101 Social connects brands with the right creators to build meaningful content and reach the audiences that matter.",
   robots: {
     index: false,
     follow: false,

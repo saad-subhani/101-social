@@ -186,7 +186,7 @@ const lines = [
   `- **Audit errors:** ${errors.length}`,
   `- **Audit warnings:** ${warnings.length}`,
   "",
-  "The two downloaded files are open-source **fonts** (SIL OFL 1.1), not photography, video, logos or client work. Every image, video, logo and social-preview slot remains `pending_approval`; the Phase 2 style frame uses original CSS placeholders marked “Media pending” instead.",
+  "The two downloaded files are open-source **fonts** (SIL OFL 1.1), not photography, video, logos or client work. Every image, video, logo and social-preview slot remains `pending_approval`; the Phase 3 homepage and holding pages use original CSS placeholders marked “Media pending” instead.",
   "",
   "## Downloaded assets (verified)",
   "",

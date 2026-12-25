@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "audit:media": "node scripts/audit-media.mjs",
-    "capture:phase-2": "node scripts/capture-phase-2.mjs",
+    "capture:phase-3": "node scripts/capture-phase-3.mjs",
     "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {

@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { allNavigationHrefs } from "../src/config/navigation";
 import { routePreviews } from "../src/config/route-previews";
 
-test.describe("Phase 2 holding pages and 404", () => {
-  test("navigation config covers exactly the style frame and 18 reserved routes", () => {
+test.describe("Phase 3 holding pages and 404", () => {
+  test("navigation config covers exactly the homepage and 18 reserved routes", () => {
     const expected = ["/", ...Object.keys(routePreviews)].sort();
     expect([...allNavigationHrefs].sort()).toEqual(expected);
     expect(Object.keys(routePreviews)).toHaveLength(18);
@@ -52,9 +52,9 @@ test.describe("Phase 2 holding pages and 404", () => {
       ).toBe(0);
 
       if (href !== "/") {
-        await expect(page.getByText("Holding page · Phase 2")).toBeVisible();
+        await expect(page.getByText("Holding page · Phase 3")).toBeVisible();
         await expect(
-          page.getByRole("link", { name: "Back to the style frame" }),
+          page.getByRole("link", { name: "Back to the homepage" }),
         ).toHaveAttribute("href", "/");
       }
 
@@ -76,7 +76,7 @@ test.describe("Phase 2 holding pages and 404", () => {
     expect(browserErrors).toEqual([]);
   });
 
-  test("holding page explains its status and links back to the style frame", async ({
+  test("holding page explains its status and links back to the homepage", async ({
     page,
   }) => {
     await page.goto("/services/process");
@@ -84,7 +84,7 @@ test.describe("Phase 2 holding pages and 404", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Our process" }),
     ).toBeVisible();
-    await expect(page.getByText("Holding page · Phase 2")).toBeVisible();
+    await expect(page.getByText("Holding page · Phase 3")).toBeVisible();
     await expect(
       page.getByText(routePreviews["/services/process"].summary),
     ).toBeVisible();
@@ -94,7 +94,7 @@ test.describe("Phase 2 holding pages and 404", () => {
     await expect(page.getByText("Reserved · noindex")).toBeVisible();
 
     const backLink = page.getByRole("link", {
-      name: "Back to the style frame",
+      name: "Back to the homepage",
     });
     await expect(backLink).toHaveAttribute("href", "/");
     await backLink.click();
@@ -112,7 +112,7 @@ test.describe("Phase 2 holding pages and 404", () => {
   }) => {
     for (const href of ["/contact", "/creators", "/press"]) {
       await page.goto(href);
-      await expect(page.getByText("Holding page · Phase 2")).toBeVisible();
+      await expect(page.getByText("Holding page · Phase 3")).toBeVisible();
       await expect(
         page.getByText("Not built — nothing is collected"),
       ).toBeVisible();
@@ -146,7 +146,7 @@ test.describe("Phase 2 holding pages and 404", () => {
   test("unknown routes return a real 404 with noindex and a working way back", async ({
     page,
   }) => {
-    const response = await page.goto("/phase-2-unknown-route");
+    const response = await page.goto("/phase-3-unknown-route");
     expect(response?.status()).toBe(404);
 
     const robotTags = await page
@@ -161,11 +161,11 @@ test.describe("Phase 2 holding pages and 404", () => {
       /isn't part of the plan/i,
     );
     await expect(
-      page.getByText(/style frame and its holding pages are the only routes/i),
+      page.getByText(/the homepage and its holding pages are the only routes/i),
     ).toBeVisible();
 
     const backLink = page.getByRole("link", {
-      name: "Back to the style frame",
+      name: "Back to the homepage",
     });
     await expect(backLink).toHaveAttribute("href", "/");
     await backLink.click();

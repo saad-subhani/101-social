@@ -26,6 +26,10 @@
   aspect-ratio: 16 / 9;
 }
 
+.frame[data-ratio="wide"] .art {
+  aspect-ratio: 3 / 2;
+}
+
 .frame[data-ratio="square"] .art {
   aspect-ratio: 1 / 1;
 }

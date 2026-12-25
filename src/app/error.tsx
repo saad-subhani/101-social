@@ -20,7 +20,7 @@ export default function ErrorBoundary({
         <h1 className={styles.statusTitle}>We hit an unexpected snag.</h1>
         <p className={styles.statusBody}>
           Nothing you entered was submitted or saved. Try loading the page
-          again, or return to the style frame.
+          again, or return to the homepage.
         </p>
         <div className={styles.statusActions}>
           <button
@@ -31,7 +31,7 @@ export default function ErrorBoundary({
             Try again
           </button>
           <Link className={styles.statusSecondary} href="/">
-            Back to the style frame
+            Back to the homepage
           </Link>
         </div>
       </div>

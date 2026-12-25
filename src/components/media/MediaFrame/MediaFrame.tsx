@@ -1,7 +1,7 @@
 import { cx } from "@/lib/cx";
 import styles from "./MediaFrame.module.css";
 
-type MediaRatio = "portrait" | "landscape" | "square";
+type MediaRatio = "portrait" | "landscape" | "wide" | "square";
 type MediaArt = "portrait" | "landscape" | "reel" | "square";
 
 type MediaFrameProps = {

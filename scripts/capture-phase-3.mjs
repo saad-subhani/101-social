@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const baseURL = process.env.PREVIEW_URL ?? "http://127.0.0.1:3100";
-const outputDir = path.join(process.cwd(), "docs", "screenshots", "phase-2");
+const outputDir = path.join(process.cwd(), "docs", "screenshots", "phase-3");
 
 fs.mkdirSync(outputDir, { recursive: true });
 
@@ -25,11 +25,12 @@ async function settleReveals(page) {
 const browser = await chromium.launch();
 
 try {
+  const errors = [];
+
   const desktop = await browser.newContext({
     viewport: { width: 1440, height: 900 },
   });
   const desktopPage = await desktop.newPage();
-  const errors = [];
   let expectingNotFound = false;
   desktopPage.on("console", (message) => {
     if (message.type() !== "error") return;
@@ -40,11 +41,11 @@ try {
 
   await desktopPage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
   await desktopPage.screenshot({
-    path: path.join(outputDir, "style-frame-desktop-top.png"),
+    path: path.join(outputDir, "home-desktop-top.png"),
   });
   await settleReveals(desktopPage);
   await desktopPage.screenshot({
-    path: path.join(outputDir, "style-frame-desktop-full.png"),
+    path: path.join(outputDir, "home-desktop-full.png"),
     fullPage: true,
   });
 
@@ -67,7 +68,7 @@ try {
 
   expectingNotFound = true;
   const notFoundResponse = await desktopPage.goto(
-    `${baseURL}/phase-2-unknown-route`,
+    `${baseURL}/phase-3-unknown-route`,
     { waitUntil: "networkidle" },
   );
   console.log("404 status:", notFoundResponse?.status());
@@ -75,6 +76,25 @@ try {
     path: path.join(outputDir, "not-found-desktop.png"),
   });
   expectingNotFound = false;
+
+  const tablet = await browser.newContext({
+    viewport: { width: 768, height: 1024 },
+  });
+  const tabletPage = await tablet.newPage();
+  tabletPage.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  tabletPage.on("pageerror", (error) => errors.push(error.message));
+
+  await tabletPage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
+  await tabletPage.screenshot({
+    path: path.join(outputDir, "home-tablet-top.png"),
+  });
+  await settleReveals(tabletPage);
+  await tabletPage.screenshot({
+    path: path.join(outputDir, "home-tablet-full.png"),
+    fullPage: true,
+  });
 
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -89,11 +109,11 @@ try {
 
   await mobilePage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
   await mobilePage.screenshot({
-    path: path.join(outputDir, "style-frame-mobile-top.png"),
+    path: path.join(outputDir, "home-mobile-top.png"),
   });
   await settleReveals(mobilePage);
   await mobilePage.screenshot({
-    path: path.join(outputDir, "style-frame-mobile-full.png"),
+    path: path.join(outputDir, "home-mobile-full.png"),
     fullPage: true,
   });
 
@@ -106,13 +126,14 @@ try {
   });
 
   await desktop.close();
+  await tablet.close();
   await mobile.close();
 
   if (errors.length > 0) {
     console.error("Browser errors captured:", errors);
     process.exitCode = 1;
   } else {
-    console.log("Captured Phase 2 screenshots in", outputDir);
+    console.log("Captured Phase 3 screenshots in", outputDir);
   }
 } finally {
   await browser.close();

@@ -43,12 +43,12 @@ export function RouteHoldingPage({ preview }: RouteHoldingPageProps) {
       <div className={styles.inner}>
         <Link href="/" className={styles.backLink}>
           <ArrowLeftIcon />
-          <span>Back to the style frame</span>
+          <span>Back to the homepage</span>
         </Link>
 
         <header className={styles.header}>
           <div className={styles.statusRow}>
-            <span className={styles.statusBadge}>Holding page · Phase 2</span>
+            <span className={styles.statusBadge}>Holding page · Phase 3</span>
             <span className={styles.family}>{preview.family}</span>
           </div>
           <h1 className={styles.title}>{preview.title}</h1>
@@ -57,7 +57,7 @@ export function RouteHoldingPage({ preview }: RouteHoldingPageProps) {
 
         <div className={styles.actions}>
           <ButtonLink href="/" arrow={false}>
-            View the style frame
+            View the homepage
           </ButtonLink>
           <ButtonLink href={relatedAction.href} variant="outline">
             {relatedAction.label}

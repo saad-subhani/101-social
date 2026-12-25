@@ -549,8 +549,8 @@ export function SiteHeader() {
               </div>
 
               <p className={styles.drawerNote}>
-                Phase 2 preview. All routes are holding pages; no forms or
-                personal data collection yet.
+                Phase 3 homepage preview. Interior routes are holding pages; no
+                forms or personal data collection yet.
               </p>
             </div>
           </div>

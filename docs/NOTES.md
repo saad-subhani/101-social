@@ -1,6 +1,6 @@
 # Brand override and placeholders
 
-Last updated: 26 December 2026 (end of Phase 2).
+Last updated: 26 December 2026 (end of Phase 3).
 
 ## Owner-provided facts
 - Brand display name: **101 Social**.
@@ -10,7 +10,7 @@ Last updated: 26 December 2026 (end of Phase 2).
 - Content/identity details not supplied: use placeholders, never infer reference company's business information.
 - **Originality instruction (25 December 2026):** all code, component names, CSS class names and styling must be authored originally for 101 Social and must not imitate reference source or class names.
 - **Optional name “101digital” (25 December 2026):** owner stated “101digital” may be mentioned where needed. Its relationship or role is not specified, so it is not used in public copy, structured data, legal name or metadata yet. Clarify before use.
-- **Delivery sequence:** the owner's 10-phase plan takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`. Phase 1 (scaffold, foundation config/tokens, route matrix and evidence) and Phase 2 (visual style frame, self-hosted fonts, responsive shell and media audit) are complete and awaiting owner review of Phase 2. Phase 3 (homepage) has not started and requires explicit approval. See root `change.md` for all open decisions.
+- **Delivery sequence:** the owner's 10-phase plan takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`. Phase 1 (scaffold, foundation config/tokens, route matrix and evidence) and Phase 2 (visual style frame, self-hosted fonts, responsive shell and media audit) are complete; Phase 3 (original homepage per `docs/HOMEPAGE.md`, draft copy, honest illustrations) is complete and awaiting owner review. Phase 4 (service, platform and About templates) has not started and requires explicit approval. See root `change.md` for all open decisions.
 
 ## Central config: src/config/site.ts
 Use this concept (adapt typing), exact placeholders for development only:
@@ -42,12 +42,13 @@ export const site = {
 ```
 Use a helper to detect unfilled values (e.g. starts "[" and ends "]"). In production, don't render placeholder phone/email anchors, map embeds, structured data or fake social links. Ask owner to supply valid values; do not guess. No absolute canonical until origin is valid. Do not expose private server recipient credentials.
 
-### Phase 1/2 implementation of config and guards
+### Phase 1–3 implementation of config and guards
 - `src/config/site.ts` keeps the exact placeholder object above, typed with `as const`.
 - `isPlaceholder(value)` matches fully bracketed strings such as `[CONTACT EMAIL]`.
 - `isConfiguredValue(value)` returns true only for non-empty, non-placeholder strings.
-- `getContactHref(channel)` supports `email`, `phone` and `whatsapp`; it returns `null` while the matching config value is pending. No contact, social or legal placeholder anchors are rendered in Phase 2.
-- `src/content/trust.ts` exports empty `testimonials`, `partners` and `awards` arrays; trust modules must stay hidden until approved evidence exists.
+- `getContactHref(channel)` supports `email`, `phone` and `whatsapp`; it returns `null` while the matching config value is pending. No contact, social or legal placeholder anchors are rendered in Phase 3.
+- `src/content/trust.ts` exports empty `testimonials`, `partners` and `awards` arrays; homepage trust modules filter for `status === "published"` and stay hidden while the arrays are empty.
+- `src/content/home.ts` (Phase 3) holds all draft homepage copy and capability examples; it adds no business facts, client claims or media.
 - `src/config/navigation.ts` centralizes every header, mega-menu, contact-menu, mobile-drawer and footer link; `src/config/route-previews.ts` holds typed holding-page copy for the 18 reserved routes. Both contain internal routes only.
 
 ## Business/content questions for approval
@@ -75,10 +76,10 @@ Any data not supplied remains a placeholder/status, not a public claim. Replace 
 - **Indexing:** root metadata remains `noindex, nofollow` through the build phases. Canonicals, sitemap, robots and schema wait for the approved origin and content.
 - **Route status:** `/` returns 200; unknown routes return a real 404 through `not-found.tsx`; all other routes in `docs/ROUTE-MATRIX.md` are planned only.
 
-## Phase 2 working decisions (26 December 2026)
-Owner review of Phase 2 is pending; these are working defaults, not final approvals. Full questions/IDs are in root `change.md`.
+## Phase 2 working decisions (26 December 2026; visual defaults carried into Phase 3)
+Owner sign-off of the Phase 2 working defaults is still pending; these are working defaults, not final approvals. Full questions/IDs are in root `change.md`. The style frame at `/` was replaced by the Phase 3 draft homepage; palette, type, shell, motion and media/consent rules below remain in force.
 
-- **Route/visual status:** `/` is an original editorial **visual style frame** (`noindex, nofollow`), not the final homepage. Phase 1's temporary foundation preview (`src/app/page.tsx`) was removed and `/` now lives in the `(site)` route group under the shared shell.
+- **Route/visual status (Phase 2, superseded):** `/` was the Phase 2 editorial visual style frame (`noindex, nofollow`), not the homepage; Phase 3 replaced it with the draft homepage. Phase 1's temporary foundation preview (`src/app/page.tsx`) was removed in Phase 2 and `/` lives in the `(site)` route group under the shared shell.
 - **Shell + holding pages:** shared `SiteHeader`, `SiteFooter`, skip link and `main#main-content`; 18 internal routes reserved as honest `noindex` holding pages via `RouteHoldingPage` + `route-previews.ts`. Holding pages include no forms and collect nothing; `/contact`, `/creators`, `/press` explicitly state this. Desktop Services mega-menu and Contact disclosure close with Escape (focus returns to trigger), outside click, focus leaving header, route change and selection. Mobile drawer is a modal dialog with focus trap, initial focus on Close, focus restoration, body scroll lock, Escape/backdrop/Close close and a native `<details>` Services disclosure. Menu switches at `64rem`.
 - **Palette:** Phase 1 palette tokens adopted as working defaults in `globals.css`, with `--accent-strong: #E8FF8F` added for hover and focus tokens added. Tested key pairs meet WCAG AA (see `DESIGN-SYSTEM.md`). Final brand sign-off still required.
 - **Fonts:** Manrope (headings, variable 200–800) and Inter (body, variable 100–900) self-hosted as Latin normal WOFF2 under `public/media/fonts/`, sourced from Fontsource 5.3.2 under SIL OFL 1.1 with license texts and SHA-256 records. Loaded with `next/font/local` in `src/app/layout.tsx`; JS consts are named `manrope` and `inter` because Next 16 derives CSS font families from those names. No remote font requests.
@@ -87,4 +88,17 @@ Owner review of Phase 2 is pending; these are working defaults, not final approv
 - **Media and consent:** 37 manifest slots = 2 downloaded fonts + 35 `pending_approval`. No photography, video, logos, proof or OG artwork downloaded. Style frame uses original CSS/SVG “Media pending” placeholders; `npm run audit:media` passes with 0 errors/0 warnings and writes `docs/MEDIA-AUDIT.md`. No analytics, cookies, third-party embeds or consent banner exist, so no consent UI was added.
 - **Indexing/links:** every response stays `noindex, nofollow`. No sitemap, robots file, canonicals, OG images, schema, contact/social/legal placeholder links or external links exist. All nav/footer links are built internal routes.
 - **“101digital”:** still not used in public copy, metadata, legal text or schema; relation/placement remains open (`change.md` D-01).
-- **Evidence:** 19 Playwright tests in `tests/{style-frame,shell,holding-pages,site-config}.spec.ts`, media audit report, 8 screenshots in `docs/screenshots/phase-2/` and scripts `audit-media.mjs` / `capture-phase-2.mjs`. Full actual results are in `PHASE-LOG.md`.
+- **Evidence (Phase 2):** 19 Playwright tests in `tests/{style-frame,shell,holding-pages,site-config}.spec.ts`, media audit report, 8 screenshots in `docs/screenshots/phase-2/` and scripts `audit-media.mjs` / `capture-phase-2.mjs`. Phase 3 replaced the style-frame spec and Phase 2 capture script; see below and `PHASE-LOG.md`.
+
+## Phase 3 working decisions (26 December 2026)
+Owner review of Phase 3 is pending; these are working drafts, not final approvals.
+
+- **Homepage at `/`:** original draft homepage per `docs/HOMEPAGE.md`, still `noindex, nofollow`, built as 7 `data-section` blocks (hero, what-we-do, selected-work, approach, services, about, closing-cta) plus a Phase 3 preview strip. All copy is draft in `src/content/home.ts`.
+- **Pillars/platforms:** three connected pillars (Creator strategy, Content production, Performance) link to `/services/creator-sourcing`, `/services/content-production` and `/services/measurement`. Proposed platform focus is plain text chips for Instagram, TikTok and YouTube, labelled “pending confirmation” with a note that no logos, partnerships or certifications are implied; approved partner names would replace this strip only once published trust data exists.
+- **Selected work:** three illustrative capability concepts only — Product storytelling, Coordinated launch moments, Always-on creator series. Each is labelled “Illustrative concept” and “Capability example only — not a client case.”, carries no client, metric, result or case link, and uses a `work-feature-*` placeholder.
+- **Process:** ink band with four draft phases (Align on goals, Find the right voices, Build and activate, Learn and optimize) and one `capabilities-strategy` placeholder, linking to `/services/process`.
+- **Service discovery:** six proposed service cards (Influencer campaigns, Creator sourcing, Content production, Paid social, Ambassador & affiliate programs, Events & activations) linking to their holding routes, plus a pending-confirmation note. No service is presented as confirmed.
+- **About/trust:** draft About story and three beliefs; testimonials, partners and awards modules render only from `published` trust entries and are hidden while empty; founder/team/location details appear only once confirmed. Insights section omitted while no original published articles exist.
+- **Media:** `MediaFrame` gained a `wide` 3:2 ratio; the homepage uses six CSS/SVG “Media pending” placeholders tied to manifest ids `hero-portrait`, `hero-campaign`, `work-feature-01`, `work-feature-02`, `work-feature-03`, `capabilities-strategy`. No `<img>`, `<video>`, `<iframe>`, canvas or play control; 35 non-font slots still `pending_approval`.
+- **Status wording and metadata:** holding pages read “Holding page · Phase 3” with “Back to the homepage” / “View the homepage”; 404/error copy and footer/drawer notes refer to the homepage. Root default title `101 Social — Creator-led influencer marketing`; homepage title `Creator-led influencer marketing`; description updated; robots `noindex, nofollow`.
+- **Evidence (Phase 3):** 19 Playwright tests in `tests/{homepage,shell,holding-pages,site-config}.spec.ts`; 10 screenshots in `docs/screenshots/phase-3/`; `scripts/capture-phase-3.mjs`; media audit report regenerated. Full actual results are in `PHASE-LOG.md` and `change.md`.

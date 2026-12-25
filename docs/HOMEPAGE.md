@@ -1,6 +1,6 @@
 # Homepage — original 101 Social experience
 
-**Phase 2 status (26 December 2026):** `/` is an `noindex` editorial **visual style frame**, not this homepage. It previews the working palette, typography, draft hero line, process phase names, button/link styles, motion and honest “Media pending” placeholders. The real homepage is Phase 3 and awaits explicit approval; draft copy and visual defaults are listed in root `change.md`.
+**Phase 3 status (26 December 2026):** `/` is the original, `noindex, nofollow` **draft homepage** built from this specification with original draft copy from `src/content/home.ts`, pending owner review. It implements the preview strip, hero, “What we do”, “Selected work” (three labelled illustrative concepts), “How 101 Social can help” process band, service discovery, About story/beliefs, closing CTA and the shared footer. Insights is omitted while no original published articles exist; trust modules stay hidden while the arrays are empty; all six media slots remain honest CSS/SVG “Media pending” placeholders. The working draft copy and visual defaults are listed in root `change.md`.
 
 Goal: make brand prospects understand the value, see the type of work, and start a campaign brief; creators can find their own application path. Original suggested copy is draft, not a verified claim.
 
@@ -44,3 +44,10 @@ Large original call to action: “Let’s build something worth talking about.�
 
 ## Layout checks
 At 360, 390, 768, 1024, 1440 and 1920px: no root overflow, image cropping intentional, headline legible, no blank carousel controls, interaction/fallback correct. Hero must remain useful even if image load or video fails.
+
+## Phase 3 implementation notes (26 December 2026)
+- **Sections shipped:** preview strip (“Phase 3 · Homepage review”), hero with two `MediaFrame` placeholders (`hero-portrait` 4:5, `hero-campaign` 16:9), white What we do (3 pillars, proposed platform text chips for Instagram/TikTok/YouTube, no partner strip until approved partners exist), paper Selected work (3 illustrative concepts with `work-feature-01/02/03` placeholders, no case links), ink process band (4 phases + `capabilities-strategy` placeholder), white service discovery (6 proposed service cards + pending note), paper About (story, 3 beliefs, hidden trust modules), closing CTA and shared footer.
+- **Conditional modules:** testimonials/awards/partners render only from `status: "published"` trust entries and are hidden while empty; Insights is omitted; no data modules are faked.
+- **Copy and honesty:** all homepage copy is draft in `src/content/home.ts`; concepts are marked “Illustrative concept” and “Capability example only — not a client case.”; no client names, metrics, results, quotes, awards or team/location claims appear.
+- **Verification:** covered by `tests/homepage.spec.ts`; actual results and the 10 Phase 3 captures are recorded in `docs/PHASE-LOG.md` and root `change.md`.
+- **Next:** Phase 4 (service/platform/About templates) awaits explicit owner approval; this spec remains the reference for any later homepage revision once real content and media are approved.

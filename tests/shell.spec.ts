@@ -5,7 +5,7 @@ import {
   footerGroups,
 } from "../src/config/navigation";
 
-test.describe("Phase 2 responsive shell", () => {
+test.describe("Responsive shell", () => {
   test("desktop Services and Contact menus open, close and restore focus", async ({
     page,
   }) => {

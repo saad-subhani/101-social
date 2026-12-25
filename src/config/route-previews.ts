@@ -27,7 +27,7 @@ export type RoutePreview = {
 };
 
 /**
- * Honest holding-page copy for routes linked from the Phase 2 shell. These
+ * Honest holding-page copy for routes linked from the shared shell. These
  * pages reserve URLs and let the navigation work without pretending that
  * unfinished content, forms or offerings are live.
  */
@@ -102,7 +102,7 @@ export const routePreviews: Record<RoutePath, RoutePreview> = {
     summary:
       "This page will lay out the four working phases: align, find, build and learn.",
     planned:
-      "Each phase will explain what happens, what 101 Social needs from a brand and what a team should expect to receive. The style frame previews the typography, not the final process copy.",
+      "Each phase will explain what happens, what 101 Social needs from a brand and what a team should expect to receive. The homepage previews the four phase names, not the final process copy.",
   },
   "/services/measurement": {
     path: "/services/measurement",

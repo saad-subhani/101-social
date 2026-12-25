@@ -1,7 +1,7 @@
 /*
  * 101 Social — global styles and design tokens.
- * Phase 2 adopts the proposals from docs/DESIGN-SYSTEM.md as working defaults
- * for the visual style frame; owner sign-off is still pending (see change.md).
+ * Phase 2 adopted the proposals from docs/DESIGN-SYSTEM.md as working defaults;
+ * the Phase 3 homepage uses them. Owner sign-off is still pending (see change.md).
  * Breakpoints: 480, 768, 1024, 1280, 1536px. The menu switches at 64rem.
  */
 :root {

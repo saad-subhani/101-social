@@ -1,6 +1,6 @@
-# 101 Social visual direction — Phase 2 working defaults, owner sign-off pending
+# 101 Social visual direction — Phase 2/3 working defaults, owner sign-off pending
 
-Build a distinctive editorial agency experience inspired by the premium creator economy: clean layouts, authentic human visuals, expressive large typography and restrained movement. This is an original proposal, not extracted CSS from the reference. Phase 2 implemented the palette and type proposals below as working defaults for the visual style frame; sign-off is still pending (see root `change.md`).
+Build a distinctive editorial agency experience inspired by the premium creator economy: clean layouts, authentic human visuals, expressive large typography and restrained movement. This is an original proposal, not extracted CSS from the reference. Phase 2 implemented the palette and type proposals below as working defaults for the visual style frame, and the Phase 3 draft homepage at `/` applies them; sign-off is still pending (see root `change.md`).
 
 ## Palette (CSS variables)
 - `--ink: #17231F` deep forest charcoal
@@ -40,17 +40,18 @@ Use licensed open-source fonts, e.g. Manrope for headlines and Inter for body, s
 - Mobile: stacked sections, 16–24px gutter, no horizontal document overflow, legible body sizes, tap-first controls instead of hover-only behavior.
 - Use CSS logical properties, rem units for fonts, safe-area padding and native scrolling. Test with 200% zoom.
 
-## Phase 2 implementation status (26 December 2026)
+## Working-default implementation status (Phase 2; applied in the Phase 3 draft homepage)
 
-The visual style frame at `/` (noindex, nofollow; not the final homepage) demonstrates these working defaults:
+The Phase 3 draft homepage at `/` (noindex, nofollow; pending owner review) applies these working defaults; the earlier Phase 2 style frame first demonstrated them:
 
 - **Palette:** all eight listed colour tokens are live in `src/app/globals.css`, plus `--accent-strong: #E8FF8F` for accent hover states. Tested contrast pairs: ink/paper 14.96:1, ink/accent 14.03:1, muted/paper 6.13:1, paper/ink 14.96:1, dark-muted/ink 9.83:1, error/paper 6.88:1. Final palette approval is still pending.
-- **Typography:** Manrope (headings, variable 200–800) and Inter (body, variable 100–900) are self-hosted Latin normal WOFF2 files loaded with `next/font/local` from `public/media/fonts/`, sourced from Fontsource 5.3.2 under SIL OFL 1.1 with license texts included. The font constants in `src/app/layout.tsx` are named `manrope` and `inter` because Next 16 generates CSS families from the const name. No remote fonts and no italic/extended subsets are included. The h1/h2/h3/body clamps, 44px minimum control height and visible 3px focus ring are implemented. Verification on the style frame at 320–1920px shows no horizontal overflow and no remote font requests.
+- **Typography:** Manrope (headings, variable 200–800) and Inter (body, variable 100–900) are self-hosted Latin normal WOFF2 files loaded with `next/font/local` from `public/media/fonts/`, sourced from Fontsource 5.3.2 under SIL OFL 1.1 with license texts included. The font constants in `src/app/layout.tsx` are named `manrope` and `inter` because Next 16 generates CSS families from the const name. No remote fonts and no italic/extended subsets are included. The h1/h2/h3/body clamps, 44px minimum control height and visible 3px focus ring are implemented. Verification on the Phase 3 homepage at 320–1920px (and the earlier style frame) shows no horizontal overflow and no remote font requests.
 - **Wordmark/logo:** the header and footer use an original typographic “101 Social” wordmark with a small citrus square signal; `src/app/icon.svg` remains a provisional geometric 1-0-1 favicon. Neither is an owner-approved final logo.
 - **Layout and shape:** container max-width 90rem, fluid gutter `clamp(1rem, 4.3vw, 4.5rem)`, section spacing `clamp(3rem, 8vw, 7rem)`, spacing/token scale and radii are live in `globals.css`. Header heights are `4.75rem` desktop (compact `3.75rem` after 24px scroll) and `3.75rem` mobile. Desktop/menu layout switches at `64rem` (below the proposed 1024px/64rem boundary, matching the 1023px–768px tested tablet state); primary content grids also collapse by `48rem`/`64rem` as needed. Horizontal overflow is tested at 320, 360, 390, 480, 768, 1024, 1280, 1440 and 1920px.
 - **Buttons, links and cards:** primary CTA is citrus fill with ink text and 8px radius; secondary actions are minimal text/border links with visible focus; cards and an original “Component sample” block use restrained radii and clear text outside media.
 - **Motion:** CSS tokens plus a one-shot opacity/16px translate `Reveal` using `IntersectionObserver`; default content stays visible without JS and under `prefers-reduced-motion: reduce`. No motion library is installed. See `ANIMATIONS.md` for details.
-- **Media:** the style frame uses original CSS/SVG `MediaFrame` placeholders labelled “Media pending” with captions, not borrowed or fake assets. Actual photography/video/logo guidelines remain blocked on owner decisions and approvals in `change.md`.
-- **Consent/analytics:** none exist in Phase 2, so no consent banner is rendered.
+- **Media:** the style frame and the Phase 3 homepage use original CSS/SVG `MediaFrame` placeholders labelled “Media pending” with captions, not borrowed or fake assets. The homepage adds a 3:2 `wide` ratio for work slots and maps six placeholders to manifest ids. Actual photography/video/logo guidelines remain blocked on owner decisions and approvals in `change.md`.
+- **Consent/analytics:** none exist in Phases 2–3, so no consent banner is rendered.
+- **Phase 3 homepage application:** the draft homepage uses white/paper/ink section bands, large balanced Manrope headings, Inter body text, citrus eyebrows/badges/accents with ink text, restrained card radii, text links with arrow motion, and the shared `Reveal` motion. Section grids collapse at `48rem`/`64rem`. Draft copy and proposed services/platforms remain unconfirmed.
 
 Owner approval is required for the palette, typography, wordmark/favicon and any brand guidelines before these become final public brand decisions.

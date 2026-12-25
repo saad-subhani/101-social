@@ -35,8 +35,8 @@ function contrastRatio(foreground: string, background: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-test.describe("Phase 2 visual style frame", () => {
-  test("renders the style frame with tokens, placeholders and noindex", async ({
+test.describe("Phase 3 homepage", () => {
+  test("renders the honest homepage with every planned section and noindex", async ({
     page,
   }) => {
     const browserErrors: string[] = [];
@@ -62,10 +62,16 @@ test.describe("Phase 2 visual style frame", () => {
 
     const response = await page.goto("/", { waitUntil: "networkidle" });
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveTitle(/Visual style frame \| 101 Social/);
+    await expect(page).toHaveTitle(
+      /Creator-led influencer marketing \| 101 Social/,
+    );
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       "content",
       /noindex/,
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /nofollow/,
     );
 
     await expect(
@@ -74,12 +80,38 @@ test.describe("Phase 2 visual style frame", () => {
         name: "Make culture your next campaign.",
       }),
     ).toBeVisible();
-    await expect(page.getByText("Phase 2 · Visual style frame")).toBeVisible();
+    await expect(page.getByText("Phase 3 · Homepage review")).toBeVisible();
     await expect(
-      page.getByText(
-        "Working design preview — not the final homepage. Every navigation link opens an honest holding page for now.",
-      ),
+      page.getByText(/Draft homepage copy for owner review/i),
     ).toBeVisible();
+
+    for (const section of [
+      "hero",
+      "what-we-do",
+      "selected-work",
+      "approach",
+      "services",
+      "about",
+      "closing-cta",
+    ]) {
+      await expect(
+        page.locator(`main [data-section="${section}"]`),
+        `section ${section}`,
+      ).toBeVisible();
+    }
+
+    for (const heading of [
+      "Three connected pillars, one clear brief.",
+      "Work shaped for the way people watch.",
+      "A clear path from brief to learning.",
+      "Six ways we can help.",
+      "An agency built for the creator era.",
+      "Let's build something worth talking about.",
+    ]) {
+      await expect(
+        page.getByRole("heading", { level: 2, name: heading }),
+      ).toBeVisible();
+    }
 
     const tokens = await page.evaluate(() => {
       const styles = getComputedStyle(document.documentElement);
@@ -103,50 +135,143 @@ test.describe("Phase 2 visual style frame", () => {
       headerHeight: "4.75rem",
     });
 
-    const swatches = page.getByTestId("palette-swatches");
-    await expect(swatches.getByRole("listitem")).toHaveCount(8);
-    await expect(swatches).toContainText("--ink");
-    await expect(swatches).toContainText("--accent");
-    await expect(swatches).toContainText("#DDFC67");
+    // Hero and closing calls to action point at reserved internal routes.
+    const hero = page.locator('[data-section="hero"]');
+    await expect(
+      hero.getByRole("link", { name: "Start a campaign" }),
+    ).toHaveAttribute("href", "/contact");
+    await expect(
+      hero.getByRole("link", { name: "Explore our work" }),
+    ).toHaveAttribute("href", "/work");
 
+    const closing = page.locator('[data-section="closing-cta"]');
     await expect(
-      page.getByRole("heading", { level: 2, name: /A warm editorial system/ }),
-    ).toBeVisible();
+      closing.getByRole("link", { name: "Start a campaign" }),
+    ).toHaveAttribute("href", "/contact");
     await expect(
-      page.getByRole("heading", { level: 2, name: "A small kit with clear rules." }),
-    ).toBeVisible();
+      closing.getByRole("link", { name: "Creator application" }),
+    ).toHaveAttribute("href", "/creators");
     await expect(
-      page.getByRole("heading", { level: 2, name: /Ready for real imagery/ }),
-    ).toBeVisible();
+      page
+        .locator('[data-section="selected-work"]')
+        .getByRole("link", { name: "View all work" }),
+    ).toHaveAttribute("href", "/work");
     await expect(
-      page.getByRole("heading", {
-        level: 2,
-        name: "Let's build something worth talking about.",
-      }),
-    ).toBeVisible();
-    await expect(page.getByTestId("process-list").getByRole("listitem")).toHaveCount(4);
+      page
+        .locator('[data-section="approach"]')
+        .getByRole("link", { name: "Explore our process" }),
+    ).toHaveAttribute("href", "/services/process");
+    await expect(
+      page
+        .locator('[data-section="about"]')
+        .getByRole("link", { name: "More about 101 Social" }),
+    ).toHaveAttribute("href", "/about");
 
-    // Media is honest: abstract placeholders only, never borrowed imagery or
-    // a fake player state.
-    const mediaFrames = page.getByTestId("media-grid").locator("figure");
-    await expect(mediaFrames).toHaveCount(3);
+    // Three pillars, three labelled illustrative concepts and six proposed
+    // service cards, all linked only to reserved internal routes.
+    const pillars = page.getByTestId("pillar");
+    await expect(pillars).toHaveCount(3);
+    const pillarHrefs = await pillars
+      .locator("a")
+      .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
+    expect(pillarHrefs).toEqual([
+      "/services/creator-sourcing",
+      "/services/content-production",
+      "/services/measurement",
+    ]);
+
+    const concepts = page.getByTestId("illustrative-concept");
+    await expect(concepts).toHaveCount(3);
     for (let index = 0; index < 3; index += 1) {
-      await expect(mediaFrames.nth(index)).toContainText("Media pending");
-      await expect(mediaFrames.nth(index).locator("figcaption")).not.toBeEmpty();
+      const concept = concepts.nth(index);
+      await expect(concept).toContainText("Illustrative concept");
+      await expect(concept).toContainText("Capability example only");
+      expect(await concept.locator("a").count()).toBe(0);
+    }
+    expect(await page.locator('main a[href^="/work/"]').count()).toBe(0);
+
+    const platformPanel = page.getByTestId("proposed-platforms");
+    await expect(platformPanel).toContainText(
+      "Proposed platform focus — pending confirmation",
+    );
+    await expect(platformPanel).toContainText(
+      /no platform logos, partnerships or certifications are implied/i,
+    );
+    const platformHrefs = await platformPanel
+      .locator("a")
+      .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
+    expect(platformHrefs).toEqual([
+      "/platforms/instagram",
+      "/platforms/tiktok",
+      "/platforms/youtube",
+    ]);
+
+    await expect(page.getByTestId("process-list").getByRole("listitem")).toHaveCount(4);
+    for (const step of [
+      "Align on goals",
+      "Find the right voices",
+      "Build and activate",
+      "Learn and optimize",
+    ]) {
+      await expect(
+        page.getByTestId("process-list").getByRole("heading", { name: step }),
+      ).toBeVisible();
+    }
+
+    const serviceCards = page.getByTestId("service-card");
+    await expect(serviceCards).toHaveCount(6);
+    const serviceHrefs = await serviceCards
+      .locator("a")
+      .evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")));
+    expect(serviceHrefs.sort()).toEqual(
+      [
+        "/services/influencer-campaigns",
+        "/services/creator-sourcing",
+        "/services/content-production",
+        "/services/paid-social",
+        "/services/ambassadors-affiliates",
+        "/services/events-activations",
+      ].sort(),
+    );
+    await expect(page.getByTestId("pending-note")).toContainText(
+      /pending owner confirmation/i,
+    );
+
+    // Trust and Insights stay omitted while approved data and articles do not
+    // exist: no empty modules, invented proof words, quotes or insight links.
+    await expect(page.locator('[data-section="insights"]')).toHaveCount(0);
+    await expect(page.getByTestId("approved-testimonials")).toHaveCount(0);
+    await expect(page.getByTestId("approved-awards")).toHaveCount(0);
+    await expect(page.getByTestId("approved-partners")).toHaveCount(0);
+    expect(await page.locator("main blockquote").count()).toBe(0);
+    expect(await page.locator('main a[href="/insights"]').count()).toBe(0);
+    const mainText = (await page.locator("main").textContent()) ?? "";
+    expect(mainText).not.toMatch(/award-winning|trusted by|our clients|testimonial/i);
+
+    // Media is honest: abstract placeholders only, no borrowed imagery, video
+    // players, fake logos or play controls.
+    const figures = page.locator("main figure");
+    await expect(figures).toHaveCount(6);
+    for (let index = 0; index < 6; index += 1) {
+      await expect(figures.nth(index)).toContainText("Media pending");
+      await expect(figures.nth(index).locator("figcaption")).not.toBeEmpty();
     }
     expect(await page.locator("img, video, iframe, canvas").count()).toBe(0);
     expect(
       await page.getByRole("button", { name: /play|watch/i }).count(),
     ).toBe(0);
 
-    // Placeholders never become live links or forms.
+    // Placeholders never become live links, forms or a public "101digital" mark.
     expect(await page.locator('a[href^="mailto:"]').count()).toBe(0);
     expect(await page.locator('a[href^="tel:"]').count()).toBe(0);
     expect(await page.locator('a[href*="wa.me"]').count()).toBe(0);
     expect(await page.locator('a[href^="http"]').count()).toBe(0);
     expect(await page.locator("form, input, textarea, select").count()).toBe(0);
+    expect((await page.locator("body").textContent()) ?? "").not.toMatch(
+      /101digital/i,
+    );
 
-    // Footer is real navigation with a computed year, no legal/social guesses.
+    // Footer is real navigation with a computed year and no guessed details.
     const footer = page.locator("footer");
     await expect(footer).toContainText(`© ${new Date().getFullYear()} 101 Social`);
     await expect(
@@ -241,32 +366,47 @@ test.describe("Phase 2 visual style frame", () => {
 
       add("h1", document.querySelector("h1"));
       add("heroLead", document.querySelector("h1 + p"));
-      const headerCtas = Array.from(
-        document.querySelectorAll('header a[href="/contact"]'),
+      add(
+        "headerCta",
+        Array.from(document.querySelectorAll('header a[href="/contact"]')).at(
+          -1,
+        ) ?? null,
       );
-      add("headerCta", headerCtas.at(-1) ?? null);
       add("footerLink", document.querySelector('footer a[href="/about"]'));
-      const darkTitle = document.querySelector("#media-title");
-      add("darkTitle", darkTitle);
-      add("darkLead", darkTitle?.parentElement?.nextElementSibling ?? null);
+      add("darkTitle", document.querySelector("#process-title"));
+      add(
+        "darkLead",
+        document.querySelector("#process-title")?.parentElement
+          ?.nextElementSibling ?? null,
+      );
+      add("servicesLead", document.querySelector("#services-title + p"));
+      add(
+        "serviceOutcome",
+        document.querySelector('[data-testid="service-card"] p'),
+      );
+      add(
+        "serviceLink",
+        document.querySelector('main a[href="/services/influencer-campaigns"]'),
+      );
+      add(
+        "platformLink",
+        document.querySelector('[data-testid="proposed-platforms"] a'),
+      );
+      add("pendingNote", document.querySelector('[data-testid="pending-note"]'));
+      add("closingTitle", document.querySelector("#closing-title"));
+      add(
+        "closingNote",
+        document.querySelector('[data-section="closing-cta"] p:last-of-type'),
+      );
       return pairs;
     });
-
-    const minimums: Record<string, number> = {
-      h1: 4.5,
-      heroLead: 4.5,
-      headerCta: 4.5,
-      footerLink: 4.5,
-      darkTitle: 4.5,
-      darkLead: 4.5,
-    };
 
     for (const [name, pair] of Object.entries(colors)) {
       const ratio = contrastRatio(pair.color, pair.background);
       expect(
         ratio,
         `${name}: ${pair.color} on ${pair.background} = ${ratio.toFixed(2)}:1`,
-      ).toBeGreaterThanOrEqual(minimums[name]);
+      ).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -289,7 +429,7 @@ test.describe("Phase 2 visual style frame", () => {
     const count = await revealLocator.count();
     for (let index = 0; index < count; index += 1) {
       await revealLocator.nth(index).scrollIntoViewIfNeeded();
-      await page.waitForTimeout(120);
+      await page.waitForTimeout(100);
     }
     await page.waitForTimeout(700);
 
@@ -375,7 +515,9 @@ test.describe("Phase 2 visual style frame", () => {
     await reducedContext.close();
   });
 
-  test("does not overflow at mobile or desktop widths", async ({ page }) => {
+  test("does not overflow at mobile, tablet or desktop widths", async ({
+    page,
+  }) => {
     const widths = [
       { width: 320, height: 700 },
       { width: 360, height: 800 },

@@ -10,10 +10,10 @@ export type NavigationGroup = {
 };
 
 /**
- * Navigation targets mirror the planned public route map. During Phase 2 every
- * target resolves to a noindex holding page; later phases replace those pages
- * with the real templates. Keep labels and hrefs centralized so the header,
- * mobile drawer, footer and tests cannot drift apart.
+ * Navigation targets mirror the planned public route map. The homepage is live
+ * at `/` while every other target resolves to a noindex holding page; later
+ * phases replace those pages with real templates. Keep labels and hrefs
+ * centralized so the header, mobile drawer, footer and tests cannot drift apart.
  */
 export const primaryLinks: NavigationLink[] = [
   { href: "/work", label: "Work" },
