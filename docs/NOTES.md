@@ -1,6 +1,6 @@
 # Brand override and placeholders
 
-Last updated: 25 December 2026 (end of Phase 1).
+Last updated: 26 December 2026 (end of Phase 2).
 
 ## Owner-provided facts
 - Brand display name: **101 Social**.
@@ -10,7 +10,7 @@ Last updated: 25 December 2026 (end of Phase 1).
 - Content/identity details not supplied: use placeholders, never infer reference company's business information.
 - **Originality instruction (25 December 2026):** all code, component names, CSS class names and styling must be authored originally for 101 Social and must not imitate reference source or class names.
 - **Optional name “101digital” (25 December 2026):** owner stated “101digital” may be mentioned where needed. Its relationship or role is not specified, so it is not used in public copy, structured data, legal name or metadata yet. Clarify before use.
-- **Delivery sequence:** the owner's 10-phase plan takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`. The approved Phase 1 scope is scaffold, foundation config/tokens, route matrix and evidence. The full visual style frame and asset preparation are Phase 2. Only Phase 1 has been approved and executed so far.
+- **Delivery sequence:** the owner's 10-phase plan takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`. Phase 1 (scaffold, foundation config/tokens, route matrix and evidence) and Phase 2 (visual style frame, self-hosted fonts, responsive shell and media audit) are complete and awaiting owner review of Phase 2. Phase 3 (homepage) has not started and requires explicit approval. See root `change.md` for all open decisions.
 
 ## Central config: src/config/site.ts
 Use this concept (adapt typing), exact placeholders for development only:
@@ -42,17 +42,18 @@ export const site = {
 ```
 Use a helper to detect unfilled values (e.g. starts "[" and ends "]"). In production, don't render placeholder phone/email anchors, map embeds, structured data or fake social links. Ask owner to supply valid values; do not guess. No absolute canonical until origin is valid. Do not expose private server recipient credentials.
 
-### Phase 1 implementation of config and guards
+### Phase 1/2 implementation of config and guards
 - `src/config/site.ts` keeps the exact placeholder object above, typed with `as const`.
 - `isPlaceholder(value)` matches fully bracketed strings such as `[CONTACT EMAIL]`.
 - `isConfiguredValue(value)` returns true only for non-empty, non-placeholder strings.
-- `getContactHref(channel)` supports `email`, `phone` and `whatsapp`; it returns `null` while the matching config value is pending. No contact social anchors are rendered in Phase 1.
+- `getContactHref(channel)` supports `email`, `phone` and `whatsapp`; it returns `null` while the matching config value is pending. No contact, social or legal placeholder anchors are rendered in Phase 2.
 - `src/content/trust.ts` exports empty `testimonials`, `partners` and `awards` arrays; trust modules must stay hidden until approved evidence exists.
+- `src/config/navigation.ts` centralizes every header, mega-menu, contact-menu, mobile-drawer and footer link; `src/config/route-previews.ts` holds typed holding-page copy for the 18 reserved routes. Both contain internal routes only.
 
 ## Business/content questions for approval
 - Confirm main services, markets, agency positioning and operating model; proposed offerings and color/font choices are not confirmed.
 - Logo, colors and imagery/brand guidelines; creator photography and showreel permission. Current text wordmark and `src/app/icon.svg` are provisional and not owner-approved brand assets.
-- Media approach for Phase 2: owned/commissioned assets versus approved licensed stock; who supplies creator releases, client permissions and font licenses.
+- Media approach for launch content (still open; Phase 2 downloaded only the two OFL fonts): owned/commissioned assets versus approved licensed stock; who supplies creator releases, client permissions and any music rights.
 - What is “101digital”, and where (if anywhere) should the name appear? Confirm exact spelling, relationship and approval scope.
 - Verified real clients, campaign descriptions, approved case-study media, metrics evidence, quotes and awards.
 - Founder/team, company legal info, actual contact details, privacy jurisdiction, terms and form routing.
@@ -73,3 +74,17 @@ Any data not supplied remains a placeholder/status, not a public claim. Replace 
 - **Media:** all 37 manifest slots remain `pending_approval`; no production media was downloaded, no reference asset was imported, and `public/media/` contains only empty category folders plus README/`.gitkeep`.
 - **Indexing:** root metadata remains `noindex, nofollow` through the build phases. Canonicals, sitemap, robots and schema wait for the approved origin and content.
 - **Route status:** `/` returns 200; unknown routes return a real 404 through `not-found.tsx`; all other routes in `docs/ROUTE-MATRIX.md` are planned only.
+
+## Phase 2 working decisions (26 December 2026)
+Owner review of Phase 2 is pending; these are working defaults, not final approvals. Full questions/IDs are in root `change.md`.
+
+- **Route/visual status:** `/` is an original editorial **visual style frame** (`noindex, nofollow`), not the final homepage. Phase 1's temporary foundation preview (`src/app/page.tsx`) was removed and `/` now lives in the `(site)` route group under the shared shell.
+- **Shell + holding pages:** shared `SiteHeader`, `SiteFooter`, skip link and `main#main-content`; 18 internal routes reserved as honest `noindex` holding pages via `RouteHoldingPage` + `route-previews.ts`. Holding pages include no forms and collect nothing; `/contact`, `/creators`, `/press` explicitly state this. Desktop Services mega-menu and Contact disclosure close with Escape (focus returns to trigger), outside click, focus leaving header, route change and selection. Mobile drawer is a modal dialog with focus trap, initial focus on Close, focus restoration, body scroll lock, Escape/backdrop/Close close and a native `<details>` Services disclosure. Menu switches at `64rem`.
+- **Palette:** Phase 1 palette tokens adopted as working defaults in `globals.css`, with `--accent-strong: #E8FF8F` added for hover and focus tokens added. Tested key pairs meet WCAG AA (see `DESIGN-SYSTEM.md`). Final brand sign-off still required.
+- **Fonts:** Manrope (headings, variable 200–800) and Inter (body, variable 100–900) self-hosted as Latin normal WOFF2 under `public/media/fonts/`, sourced from Fontsource 5.3.2 under SIL OFL 1.1 with license texts and SHA-256 records. Loaded with `next/font/local` in `src/app/layout.tsx`; JS consts are named `manrope` and `inter` because Next 16 derives CSS font families from those names. No remote font requests.
+- **Wordmark/favicon:** original text wordmark “101 Social” with a small citrus square signal; `src/app/icon.svg` remains a provisional geometric 1-0-1 favicon. Neither is approved final brand media.
+- **Motion:** no motion library. CSS tokens + one-shot `IntersectionObserver` `Reveal`; content visible without JS and under reduced motion; stagger cap 280ms. Header compacts after 24px scroll. No scroll hijacking, hover-only content or autoplay.
+- **Media and consent:** 37 manifest slots = 2 downloaded fonts + 35 `pending_approval`. No photography, video, logos, proof or OG artwork downloaded. Style frame uses original CSS/SVG “Media pending” placeholders; `npm run audit:media` passes with 0 errors/0 warnings and writes `docs/MEDIA-AUDIT.md`. No analytics, cookies, third-party embeds or consent banner exist, so no consent UI was added.
+- **Indexing/links:** every response stays `noindex, nofollow`. No sitemap, robots file, canonicals, OG images, schema, contact/social/legal placeholder links or external links exist. All nav/footer links are built internal routes.
+- **“101digital”:** still not used in public copy, metadata, legal text or schema; relation/placement remains open (`change.md` D-01).
+- **Evidence:** 19 Playwright tests in `tests/{style-frame,shell,holding-pages,site-config}.spec.ts`, media audit report, 8 screenshots in `docs/screenshots/phase-2/` and scripts `audit-media.mjs` / `capture-phase-2.mjs`. Full actual results are in `PHASE-LOG.md`.

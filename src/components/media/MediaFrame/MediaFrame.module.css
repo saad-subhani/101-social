@@ -1,0 +1,206 @@
+.frame {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(247, 246, 240, 0.16);
+  border-radius: var(--radius-md);
+  background: #17231f;
+  color: var(--paper);
+}
+
+.art {
+  position: relative;
+  inline-size: 100%;
+  overflow: hidden;
+  background: #1a2a24;
+}
+
+.frame[data-ratio="portrait"] .art {
+  aspect-ratio: 4 / 5;
+}
+
+.frame[data-ratio="landscape"] .art {
+  aspect-ratio: 16 / 9;
+}
+
+.frame[data-ratio="square"] .art {
+  aspect-ratio: 1 / 1;
+}
+
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0.85rem;
+  border: 1px solid rgba(247, 246, 240, 0.14);
+  border-radius: calc(var(--radius-md) - 0.2rem);
+  pointer-events: none;
+}
+
+.shapePrimary,
+.shapeSecondary,
+.shapeDetail,
+.shapeBar {
+  position: absolute;
+  display: block;
+}
+
+.shapePrimary {
+  inset-inline-start: -12%;
+  inset-block-end: -20%;
+  inline-size: 72%;
+  block-size: 72%;
+  border-radius: 999px 999px 0 0;
+  background: rgba(247, 246, 240, 0.13);
+  transform: rotate(-12deg);
+}
+
+.shapeSecondary {
+  inset-inline-end: 9%;
+  inset-block-start: 13%;
+  inline-size: 30%;
+  aspect-ratio: 1;
+  border-radius: 0.35rem;
+  background: var(--accent);
+}
+
+.shapeDetail {
+  inset-inline-start: 17%;
+  inset-block-start: 17%;
+  inline-size: 38%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(247, 246, 240, 0.58);
+  border-radius: 50%;
+}
+
+.shapeBar {
+  inset-inline-end: -8%;
+  inset-block-end: 17%;
+  inline-size: 64%;
+  block-size: 11%;
+  background: rgba(247, 246, 240, 0.8);
+  transform: rotate(-24deg);
+}
+
+/* Landscape crops widen the arch and move the citrus signal down-left. */
+.frame[data-art="landscape"] .shapePrimary {
+  inset-inline-start: 6%;
+  inset-block-end: -46%;
+  inline-size: 42%;
+  block-size: 150%;
+  transform: rotate(18deg);
+}
+
+.frame[data-art="landscape"] .shapeSecondary {
+  inset-inline-end: 13%;
+  inset-block-start: 18%;
+  inline-size: 19%;
+}
+
+.frame[data-art="landscape"] .shapeDetail {
+  inset-inline-start: 40%;
+  inset-block-start: -24%;
+  inline-size: 34%;
+}
+
+.frame[data-art="landscape"] .shapeBar {
+  inset-inline-start: 12%;
+  inset-inline-end: auto;
+  inset-block-end: 18%;
+  inline-size: 30%;
+  transform: rotate(14deg);
+}
+
+/* Reel poster keeps a calmer composition with a circular citrus mark. */
+.frame[data-art="reel"] .shapePrimary {
+  inset-inline-start: -6%;
+  inset-block-end: -34%;
+  inline-size: 52%;
+  block-size: 120%;
+  transform: rotate(-22deg);
+}
+
+.frame[data-art="reel"] .shapeSecondary {
+  inset-inline-end: 12%;
+  inset-block-start: 16%;
+  inline-size: 24%;
+  border-radius: 50%;
+}
+
+.frame[data-art="reel"] .shapeDetail {
+  inset-inline-start: 38%;
+  inset-block-start: 24%;
+  inline-size: 26%;
+}
+
+.frame[data-art="reel"] .shapeBar {
+  inset-inline-end: 8%;
+  inset-block-end: 16%;
+  inline-size: 46%;
+  transform: rotate(-16deg);
+}
+
+.frame[data-art="square"] .shapePrimary {
+  inset-inline-start: -20%;
+  inset-block-end: -24%;
+  inline-size: 84%;
+  block-size: 84%;
+}
+
+.frame[data-art="square"] .shapeSecondary {
+  inline-size: 36%;
+}
+
+.pending {
+  position: absolute;
+  inset-inline-start: 0.85rem;
+  inset-block-start: 0.85rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.58rem;
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), "Segoe UI", system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.pending::before {
+  content: "";
+  flex: none;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.85rem;
+  padding: 0.72rem 0.9rem 0.8rem;
+}
+
+.label {
+  font-family: var(--font-body), "Segoe UI", system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.slot {
+  color: var(--dark-muted);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.7rem;
+  line-height: 1.4;
+}

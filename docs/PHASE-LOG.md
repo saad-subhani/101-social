@@ -1,10 +1,10 @@
 # Phase log — 101 Social
 
-Only completed phases are marked done below. All command results and browser checks are from the date and environment stated. The owner-approved 10-phase sequence takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`; Phase 1 scope was approved before implementation.
+Only completed phases are marked done below. All command results and browser checks are from the date and environment stated. The owner-approved 10-phase sequence takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`; Phase 1 and Phase 2 scopes were approved before implementation. Phase 2 is awaiting owner review before Phase 3.
 
 ## Phase 1 — Foundation scaffold, tokens, route matrix and evidence
 
-- **Status:** Complete — awaiting owner review before Phase 2
+- **Status:** Complete — reviewed and approved by owner; Phase 2 followed
 - **Date:** 25 December 2026
 - **Environment:** Windows, Node.js 26.1.0, npm 11.13.0, Git 2.54.0, Chromium (Playwright 1.66.1)
 
@@ -119,5 +119,123 @@ Phase 2: full visual style frame and asset preparation, including approval of pa
 
 ---
 
+## Phase 2 — Visual style frame, typography, responsive shell and media audit
+
+- **Status:** Complete — awaiting owner review before Phase 3
+- **Date:** 26 December 2026
+- **Environment:** Windows, Node.js 26.1.0, npm 11.13.0, Git 2.54.0, Chromium (Playwright 1.66.1), Next.js 16.5.3 production server
+- **Scope approved:** Owner approved Phase 2: full visual style frame, self-hosted typography, responsive layout shell (header/menus/footer), media audit and consent approach. No final homepage, inner page content, forms or production media were built.
+
+### Scope delivered
+- Replaced the Phase 1 `/` foundation preview with an original editorial **visual style frame** at `/` in the `(site)` route group, under root `noindex, nofollow` metadata. It is a working design preview, not the final homepage.
+- Added the shared responsive shell: skip link, sticky/compact `SiteHeader`, accessible desktop Services mega-menu and Contact disclosure, modal mobile drawer, active-route styling, `main#main-content` and config-driven `SiteFooter`.
+- Resolved all 18 proposed non-root navigation routes to honest `noindex` holding pages using shared `RouteHoldingPage` and typed `route-previews.ts` copy. All links stay internal and return 200; no forms or data collection exist.
+- Self-hosted **Manrope** (headings, variable 200–800) and **Inter** (body, variable 100–900), Latin normal WOFF2, from Fontsource 5.3.2 under SIL OFL 1.1 with licenses, hashes and provenance under `public/media/fonts/`; loaded with `next/font/local`.
+- Implemented original CSS/SVG `MediaFrame` placeholders labelled “Media pending”; no `<img>`, `<video>`, `<iframe>`, play button, borrowed or fake work is rendered. Added `scripts/audit-media.mjs` (`npm run audit:media`), updated the manifest for the two fonts and generated `docs/MEDIA-AUDIT.md`.
+- Added CSS tokens + `Reveal` (`IntersectionObserver`, one-shot, visible without JS/reduced motion, delay cap 280ms) with no motion library.
+- Documented the consent approach: **no analytics, cookies, third-party embeds or tracking → no consent banner**. Any later tracking requires owner decision first.
+- Rewrote Playwright coverage to 19 tests across `style-frame`, `shell`, `holding-pages` and `site-config` specs; added `scripts/capture-phase-2.mjs`, refreshed 8 screenshots and created root `change.md`.
+- Refreshed `README.md`, `docs/README.md`, `docs/ARCHITECTURE.md`, `docs/DESIGN-SYSTEM.md`, `docs/ASSETS.md`, `docs/QA.md`, `docs/ROUTE-MATRIX.md`, `docs/ANIMATIONS.md`, `docs/SEO.md`, `docs/NOTES.md`, `docs/REMAINING_ISSUES.md`, `public/media/README.md` and `docs/asset-manifest.json`.
+
+### Implemented files (actual)
+```text
+src/app/
+  layout.tsx                 local manrope/inter fonts via next/font/local; noindex metadata
+  globals.css                Phase 2 tokens, font stacks, header heights, focus/reduced-motion
+  not-found.tsx              Phase 2 404 UI with link back to /
+  error.tsx                  client error boundary with reset action
+  status.module.css          shared 404/error styles
+  icon.svg                   provisional original geometric favicon
+  (site)/
+    layout.tsx + .module.css skip link, SiteHeader, main#main-content, SiteFooter
+    page.tsx + .module.css   Phase 2 visual style frame (not final homepage)
+    services/ + 8 service pages + 3 platform pages + work/about/insights/contact/creators/press pages
+src/components/
+  brand/Wordmark/            text wordmark + citrus square signal (provisional)
+  media/MediaFrame/          CSS/SVG "Media pending" placeholders
+  motion/Reveal/             one-shot IntersectionObserver reveal
+  routes/RouteHoldingPage/   shared holding-page UI
+  shell/SiteHeader/          client menus, mobile drawer, sticky compact state
+  shell/SiteFooter/          config-driven footer
+  ui/{ButtonLink,Icons}      original button link and inline SVG icons
+src/config/{navigation,route-previews}.ts
+src/lib/cx.ts
+public/media/fonts/{manrope.woff2,inter.woff2,OFL-Manrope.txt,OFL-Inter.txt,README.md}
+scripts/{audit-media,capture-phase-2}.mjs
+tests/{style-frame,shell,holding-pages,site-config}.spec.ts
+```
+Deleted Phase 1 files: `src/app/page.tsx`, `src/app/page.module.css`, `tests/foundation.spec.ts`, `public/media/fonts/.gitkeep`.
+
+### Routes produced by the production build
+| Route | Type | Phase 2 behaviour |
+|---|---|---|
+| `/` | Static prerender | 200; original visual style frame, `noindex, nofollow`; not final homepage |
+| 18 holding routes | Static prerenders | 200; `noindex`, one visible H1, internal-only links, no forms. Routes: `/services`, `/services/{influencer-campaigns,creator-sourcing,content-production,paid-social,ambassadors-affiliates,events-activations,process,measurement}`, `/platforms/{instagram,tiktok,youtube}`, `/work`, `/about`, `/insights`, `/contact`, `/creators`, `/press` |
+| `/_not-found` | Next.js internal | 404 UI for unknown paths; `noindex`, accessible heading and link back to `/` |
+| `/icon.svg` | Static asset | 200; provisional original geometric favicon, not approved brand media |
+
+Next.js reported 22/22 static pages generated; its route list contains `/`, the 18 holding routes, `/_not-found` and `/icon.svg`. No API routes, forms, sitemap, robots file, Open Graph images, schema, `/news`, `/privacy`, `/terms`, `/work/[slug]` or `/insights/[slug]` exist.
+
+### Commands executed and actual results
+| Command | Result |
+|---|---|
+| `npm run lint` | Exit 0; no findings (re-run after font constant rename, clean) |
+| `npm run typecheck` | Exit 0; no findings |
+| `npm run audit:media` | Exit 0; `37 slots / downloaded: 2 / pending_approval: 35 / errors: 0, warnings: 0`; report written to `docs/MEDIA-AUDIT.md` |
+| `npm run test:e2e` | Exit 0; `next build` succeeded with Next.js 16.5.3 (Turbopack): compiled in 2.7s, TypeScript 8.1s, 22/22 static pages generated in 1953ms; Playwright Chromium **19 passed (37.6s)** |
+| `npm run start -- --hostname 127.0.0.1 --port 3100` then `npm run capture:phase-2` | Capture printed `404 status: 404` and `Captured Phase 2 screenshots in docs\screenshots\phase-2`; no browser console/page errors; production server stopped afterward |
+
+**Failure found and fixed during Phase 2 verification:** the first full e2e run reported 18 passed / 1 failed. `style-frame.spec.ts` expected the computed heading family to contain `manrope`, but Next 16 generated the CSS family from the JavaScript const name (`headingfont`). Renamed the local font consts from `headingFont`/`bodyFont` to `manrope`/`inter` in `src/app/layout.tsx`; rerun passed all 19 tests. First screenshot review also led to fixes for wordmark spacing, status-page brand/eyebrow layout and drawer screenshot capture timing before refreshed captures.
+
+### Playwright coverage (19 passing tests)
+- `tests/style-frame.spec.ts` — 5 tests: style-frame tokens/content/media placeholders/`noindex`/no forms/no external requests; self-hosted Manrope + Inter with no remote font requests; key WCAG AA contrast pairs; Reveal behaviour with JS, no JS and reduced motion; no horizontal overflow at 320, 360, 390, 480, 768, 1024, 1280, 1440, 1920px.
+- `tests/shell.spec.ts` — 6 tests: desktop Services/Contact menus open and close via Escape/outside/route change/focus leaving, with focus restored; sticky header compacts on scroll and marks active route; mobile drawer focus trap, scroll lock, Escape/Close/backdrop close and focus restoration; tablet backdrop close and navigation; footer approved links only with no placeholder links; skip link is first tab stop and jumps to `#main-content`.
+- `tests/holding-pages.spec.ts` — 6 tests: navigation config covers exactly `/` + 18 reserved routes; all 19 hrefs return 200 with `noindex`, one visible H1, no forms and only internal links; holding page status and back link; inquiry holding pages collect nothing; representative holding pages do not overflow at 320/768px; unknown route returns real HTTP 404 with `noindex` and working way back.
+- `tests/site-config.spec.ts` — 2 tests: unfilled business details stay pending and never become links; configured values are detected while blank/bracketed values are rejected.
+
+### Screenshots and manual checks
+All screenshots are the project's own Phase 2 build, captured from the production server on `http://127.0.0.1:3100` and stored under `docs/screenshots/phase-2/`:
+
+| File | Viewport | Dimensions |
+|---|---|---|
+| `style-frame-desktop-top.png` | 1440×900 | 1440×900 |
+| `style-frame-desktop-full.png` | 1440×900 | 1440×6392 |
+| `style-frame-mobile-top.png` | 390×844 | 390×844 |
+| `style-frame-mobile-full.png` | 390×844 | 390×8705 |
+| `services-menu-open.png` | 1440×900 | 1440×900 |
+| `holding-page-desktop.png` | 1440×900 | 1440×900 |
+| `not-found-desktop.png` | 1440×900 | 1440×900 |
+| `mobile-drawer-open.png` | 390×844 | 390×844 |
+
+- Refreshed desktop/mobile style frame, desktop Services mega-menu, mobile drawer, service holding page and 404 captures were visually reviewed after the fixes; wordmark spacing, 404 brand/eyebrow layout and drawer animation settle are correct.
+- Playwright computed contrast pairs: ink/paper 14.96:1, ink/accent 14.03:1, muted/paper 6.13:1, paper/ink 14.96:1, dark-muted/ink 9.83:1, error/paper 6.88:1 (all >= 4.5:1).
+- No horizontal overflow in Chromium at tested widths; no external requests, remote fonts, console errors or page errors on `/` or linked routes.
+- **Not yet run:** Firefox, WebKit, automated axe, real 200% browser zoom, screen-reader smoke, real-device testing, Lighthouse/performance measurements, full-site responsive QA with real media/content, form/API tests. No unverified claim is made for these.
+
+### Media
+- **Manifest slots:** 37 total. **Downloaded fonts:** 2. **Pending approval:** 35. **Approved photography/video/logo/proof media:** 0. **Audit errors/warnings:** 0/0.
+- Downloaded fonts (open-source, SIL OFL 1.1, not photography/video/logos):
+  - `heading-font`: `public/media/fonts/manrope.woff2` — 24,532 bytes, SHA-256 `8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e`, `@fontsource-variable/manrope@5.3.2`, source HTTP 200.
+  - `body-font`: `public/media/fonts/inter.woff2` — 48,368 bytes, SHA-256 `7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90`, `@fontsource-variable/inter@5.3.2`, source HTTP 200.
+- `public/media/` contains `README.md`, eight category folders with `.gitkeep`, and `fonts/` with the two WOFF2 files, OFL license texts and README. No unmanifested media files. `docs/MEDIA-AUDIT.md` was generated from the manifest.
+- All 35 non-font slots (brand logo, hero/about/work/services/insights images, videos, partner logos, testimonial avatars, awards, press kit, OG image) remain `pending_approval`; style frame placeholders are original CSS/SVG labelled “Media pending”. No reference-site asset or fake client/creator content was used.
+
+### Consent approach
+- No analytics, cookies, third-party embeds, advertising pixels or tracking exist in Phase 2, so no consent banner, preference centre or cookie policy UI was implemented.
+- Adding any of these later requires an owner decision on tools, legal basis/jurisdiction and consent UX (`change.md` D-06); no consent was silently assumed.
+
+### Open issues and decisions carried forward
+- Owner review/sign-off of Phase 2 working defaults: palette, Manrope/Inter, wordmark/signal + provisional favicon, shell/layout, motion and draft copy.
+- Unresolved owner decisions (full list with IDs in root `change.md`): role/placement of “101digital”; confirmed services/platforms and launch route set; media source model, releases, permissions and budgets; real legal/contact/domain/team/location details; privacy/terms/consent/analytics; form provider, recipient, spam protection and privacy wording; verified work/trust/team data; browser/axe/zoom/device/performance QA scope; ESLint 9 deprecation/upgrade path; deployment plan.
+- 35 media/proof slots blocked on approvals and releases; no production media or form transport exists.
+- The holding-page Playwright assertions deliberately expect holding labels/no forms and must be updated as real pages and forms arrive.
+- No sitemap, robots file, canonicals, Open Graph images, schema or indexing; all responses stay `noindex, nofollow`.
+- ESLint 9.39.5 remains clean for the peer tree but prints a deprecation notice.
+
+### Next step (await approval)
+Phase 3: original homepage — replace the `noindex` style frame at `/` with approved homepage modules, responsive behaviour, honest media states and verified motion, using docs/HOMEPAGE.md as the starting specification. Do not begin Phase 3 until the owner explicitly approves Phase 2 and reviews `change.md`.
+
+---
+
 ## Later phases
-Not started. Add one entry per approved phase using the same structure and actual evidence only.
+Not started (Phase 3 onward). Add one entry per approved phase using the same structure and actual evidence only.

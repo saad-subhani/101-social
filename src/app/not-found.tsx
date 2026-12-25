@@ -1,21 +1,28 @@
 import Link from "next/link";
+import { Wordmark } from "@/components/brand/Wordmark/Wordmark";
 import styles from "./status.module.css";
 
 export default function NotFound() {
   return (
     <main className={styles.statusPage}>
       <div className={styles.statusCard}>
+        <Link href="/" className={styles.statusBrand} aria-label="101 Social — home">
+          <Wordmark />
+        </Link>
         <p className={styles.statusEyebrow}>404 · Off the map</p>
         <h1 className={styles.statusTitle}>
           This page isn&apos;t part of the plan.
         </h1>
         <p className={styles.statusBody}>
-          The address may be mistyped, or the page has not been built yet. The
-          foundation preview is the only page available in Phase 1.
+          The address may be mistyped, or the page has not been built yet. In
+          Phase 2 the style frame and its holding pages are the only routes
+          available.
         </p>
-        <Link className={styles.statusAction} href="/">
-          Back to the foundation preview
-        </Link>
+        <div className={styles.statusActions}>
+          <Link className={styles.statusAction} href="/">
+            Back to the style frame
+          </Link>
+        </div>
       </div>
     </main>
   );

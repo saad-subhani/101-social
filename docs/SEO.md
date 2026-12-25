@@ -1,5 +1,7 @@
 # SEO, accessibility and deployment
 
+**Phase 2 state (26 December 2026):** all 19 page routes exist as static prerenders with `noindex, nofollow` via root metadata (`title.default: "101 Social — Visual style frame"`, title template `%s | 101 Social`). Every page has one visible H1, landmarks (header/main/footer), a first-tab skip link to `#main-content`, visible focus, reduced-motion support and self-hosted fonts with no remote requests. **Not built yet:** canonical URLs, `robots.ts`, `sitemap.ts`, Open Graph/Twitter images, structured data, real origin/domain, analytics/consent and any production deployment. No indexing should be enabled until the owner approves the origin, copy, legal pages and launch. The items below are the target requirements for later phases.
+
 ## On-page SEO
 - Each released page: unique title, useful meta description, canonical URL built from actual approved site origin, one meaningful H1, logical headings, descriptive links and image alt.
 - Original service descriptions targeting natural user intent: influencer marketing, creator partnerships, campaign strategy, creator content and relevant platforms. No keyword stuffing or copied articles.

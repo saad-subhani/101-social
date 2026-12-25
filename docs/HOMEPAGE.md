@@ -1,5 +1,7 @@
 # Homepage — original 101 Social experience
 
+**Phase 2 status (26 December 2026):** `/` is an `noindex` editorial **visual style frame**, not this homepage. It previews the working palette, typography, draft hero line, process phase names, button/link styles, motion and honest “Media pending” placeholders. The real homepage is Phase 3 and awaits explicit approval; draft copy and visual defaults are listed in root `change.md`.
+
 Goal: make brand prospects understand the value, see the type of work, and start a campaign brief; creators can find their own application path. Original suggested copy is draft, not a verified claim.
 
 ## Section 1 — Global header

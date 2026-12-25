@@ -1,0 +1,27 @@
+.reveal {
+  min-inline-size: 0;
+}
+
+.reveal[data-reveal-state="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+.reveal[data-reveal-state="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity var(--duration-entrance) var(--ease-out)
+      var(--reveal-delay, 0ms),
+    transform var(--duration-entrance) var(--ease-out)
+      var(--reveal-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal[data-reveal-state="pending"],
+  .reveal[data-reveal-state="visible"] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

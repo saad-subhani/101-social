@@ -1,0 +1,205 @@
+.page {
+  --focus-color: var(--ink);
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.inner {
+  max-inline-size: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-block-size: 2.75rem;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.backLink svg {
+  flex: none;
+  transition: transform var(--duration-micro) var(--ease-out);
+}
+
+.backLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.backLink:hover svg {
+  transform: translateX(-0.2rem);
+}
+
+.header {
+  margin-block-start: clamp(1.5rem, 3.5vw, 3rem);
+  padding-block-start: clamp(1.25rem, 2.5vw, 2rem);
+  border-block-start: 1px solid var(--ink);
+}
+
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.9rem;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+.statusBadge::before {
+  content: "";
+  flex: none;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.family {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.title {
+  max-inline-size: 18ch;
+  margin-block-start: clamp(1rem, 2.4vw, 1.75rem);
+  font-size: clamp(2.45rem, 6vw, 5.25rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.summary {
+  max-inline-size: 54ch;
+  margin-block-start: clamp(1rem, 2.2vw, 1.5rem);
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 0.5vw + 0.95rem, 1.3rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.8rem;
+  margin-block-start: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.detailGrid {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: clamp(2.25rem, 5vw, 4rem);
+}
+
+.detailCard,
+.statusCard {
+  min-inline-size: 0;
+  padding: clamp(1.25rem, 2.8vw, 2rem);
+  border-radius: var(--radius-md);
+}
+
+.detailCard {
+  border: 1px solid var(--line);
+  background: var(--white);
+}
+
+.statusCard {
+  --focus-color: var(--accent);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.cardLabel,
+.statusCardLabel {
+  margin-block-end: 0.8rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.cardLabel {
+  color: var(--muted);
+}
+
+.statusCardLabel {
+  color: var(--accent);
+}
+
+.cardText {
+  max-inline-size: 60ch;
+  font-size: 1.02rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.statusList {
+  display: grid;
+}
+
+.statusRowItem {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.15rem 1rem;
+  padding-block: 0.7rem;
+  border-block-start: 1px solid rgba(247, 246, 240, 0.16);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.statusRowItem dt {
+  color: var(--dark-muted);
+}
+
+.statusRowItem dd {
+  font-weight: 600;
+  text-align: end;
+}
+
+.note {
+  max-inline-size: 64ch;
+  margin-block-start: 1.5rem;
+  padding-block-start: 0.9rem;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+@media (min-width: 48rem) {
+  .detailGrid {
+    grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.85fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backLink:hover svg {
+    transform: none;
+  }
+}

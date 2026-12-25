@@ -2,15 +2,22 @@
 
 Reference: https://hireinfluence.com/. The reference includes creator/campaign photos, work thumbnails, testimonials, logos, videos, icons and recognition graphics. They are not evidence of 101 Social work and must not be copied into a rebranded portfolio.
 
-**Current status (25 December 2026):** no production media downloaded. `public/media/` contains only category folders (`.gitkeep`) and `README.md`; all 37 slots in `asset-manifest.json` remain `pending_approval` and the manifest is unchanged. The provisional favicon and CSS specimens in the Phase 1 preview are original project code, not approved brand media. The manifest is a slot inventory, not a claim of access or license. Owner must confirm rights to individual assets (including creator/model releases, client permission, fonts and embedded music rights).
+**Current status (26 December 2026, end of Phase 2):** 37 manifest slots: **2 downloaded fonts** and **35 `pending_approval`**. No photography, video, client logo, testimonial avatar, award, press kit or OG artwork has been downloaded. `npm run audit:media` passes with 0 errors and 0 warnings and writes `docs/MEDIA-AUDIT.md`. `public/media/` contains the category folders (`.gitkeep` in the eight non-font folders) plus `README.md` and the verified `fonts/` files. All 35 non-font slots are still blocked on owner-approved sources and rights (including creator/model releases, client permission, music rights and any approved original alternatives). The manifest is a slot inventory, not a claim of access or license.
 
-## Phase 1 — Inventory
+## Workflow step 1 — Inventory (completed in Phase 1)
 Review the reference's public page media roles and interactions; record the page URL, required media kind, desired aspect ratio and proposed local path for each relevant slot. Do not extract remote code or bulk-copy entire site. Keep manifest statuses in sync: pending_approval, approved, downloaded, rejected, not_required.
 - Request 101 Social logo/wordmark, brand guidelines, portrait/lifestyle campaign imagery, creator clips, work evidence and approvals.
 - For reference assets explicitly approved for reuse by the rightsholder, record exact source URL and license/evidence. For everything else use owner-supplied or properly licensed editorial stock. No third-party client logos, testimonial faces, awards or creator likenesses as proof of relationship unless authorized.
 - Never fetch protected music or use externally sourced protected soundtracks. Approved silent video or user-supplied authorized media is acceptable; otherwise use posters.
 
-## Phase 2 — Download locally
+## Phase 2 project work — fonts and audit (26 December 2026)
+- **Fonts downloaded (2 slots):** Manrope variable WOFF2 (Latin normal, 200–800) as `public/media/fonts/manrope.woff2` and Inter variable WOFF2 (Latin normal, 100–900) as `public/media/fonts/inter.woff2`, sourced from Fontsource `5.3.2` packages with HTTP 200 records, byte sizes and SHA-256 hashes in `docs/asset-manifest.json`. Both are SIL OFL 1.1; full license texts are stored beside them as `OFL-Manrope.txt` and `OFL-Inter.txt`, with retrieval notes in `public/media/fonts/README.md`. They are loaded locally through `next/font/local`; no remote font requests are made.
+- **Photography/video/logos/proof:** all 35 remaining manifest slots stay `pending_approval`; no files were downloaded to `brand/`, `home/`, `work/`, `services/`, `about/`, `insights/`, `videos/` or `placeholders/`.
+- **Placeholders in the style frame:** the `/` visual style frame uses original CSS/SVG `MediaFrame` blocks labelled “Media pending” with captions. It renders no `<img>`, `<video>`, `<iframe>`, play button, client logo or fake work.
+- **Audit automation:** `scripts/audit-media.mjs` (`npm run audit:media`) checks statuses, required fields for downloaded slots, file sizes and SHA-256 hashes, absence of pending files on disk and unmanifested files under `public/media`. Running it on 26 December 2026 reported 37 slots / 2 downloaded / 35 pending / 0 errors / 0 warnings and generated `docs/MEDIA-AUDIT.md`. It does not replace human license/release review.
+- **Rights decisions still open:** media source model (owned/commissioned vs approved licensed stock), who supplies releases and budgets, exact slot approvals and reference-asset permissions are listed in root `change.md` (D-03).
+
+## Workflow step 2 — Download locally (in progress; fonts downloaded)
 For each individual approved URL:
 1. Check approval scope covers intended website use. Verify file type, dimensions, reasonable size and source legitimacy.
 2. Download through a simple HTTPS request (browser or CLI), respecting terms and restrictions, only the approved exact URL. Do not bypass login, access restrictions, anti-bot mechanisms, or rate limits.
@@ -27,7 +34,7 @@ sha256sum public/media/home/creator-portrait.original
 ```
 Do not commit credentials or license documents with personal data. Do not run this example against unspecified URLs.
 
-## Phase 3 — Prepare assets
+## Workflow step 3 — Prepare assets (pending approved media)
 - Prefer WebP/AVIF for photos, preserve originals in staging outside public folder only if needed. Transparent PNG for brand graphics or use verified safe vector assets.
 - Use responsive dimensions (480, 768, 1200, 1920 widths as appropriate) and Next image sizes/width/height. Only prioritize the actual hero LCP image; lazy-load below fold. No image distortion.
 - Hero portrait 4:5, campaign landscape 16:9, case card 3:2, detail image 16:9 or native portrait, avatars square. Use art-directed crop instead of squeezing.

@@ -1,5 +1,7 @@
 # Route and page map
 
+**Phase 2 status (26 December 2026):** `/` is an `noindex` visual style frame and the 18 non-root routes listed below (excluding detail, `/news`, `/privacy`, `/terms` and `/not-found`) are reserved as `noindex` holding pages under the shared shell. `/work/[slug]`, `/insights/[slug]`, `/news`, `/privacy` and `/terms` are not built. See `ROUTE-MATRIX.md` for exact current responses and gates; all proposed feature scopes remain subject to owner confirmation.
+
 Use canonical clean slugs below; this original site does not need to mirror reference URL structure. Feature scopes are proposals pending service owner confirmation. Pages exposing unfinished content may be development-only or noindexed until approved.
 
 | Route | Page | Modules |
