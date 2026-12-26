@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
-import { RouteHoldingPage } from "@/components/routes/RouteHoldingPage/RouteHoldingPage";
-import { routePreviews } from "@/config/route-previews";
-
-const preview = routePreviews["/work"];
+import { WorkArchive } from "@/components/routes/WorkArchive/WorkArchive";
+import { workCategories, workPage } from "@/content/work";
+import { resolveActiveCategory } from "@/lib/category";
 
 export const metadata: Metadata = {
-  title: preview.title,
-  description: preview.summary,
+  title: workPage.title,
+  description: `${workPage.summary} Draft work archive — pending owner approval.`,
 };
 
-export default function WorkPage() {
-  return <RouteHoldingPage preview={preview} />;
+type WorkPageProps = {
+  searchParams: Promise<{ category?: string | string[] }>;
+};
+
+export default async function WorkPage({ searchParams }: WorkPageProps) {
+  const { category } = await searchParams;
+  const activeCategory = resolveActiveCategory(category, workCategories);
+
+  return <WorkArchive activeCategory={activeCategory} />;
 }

@@ -14,9 +14,10 @@ export default function NotFound() {
           This page isn&apos;t part of the plan.
         </h1>
         <p className={styles.statusBody}>
-          The address may be mistyped, or the page has not been built yet. Draft
-          pages for services, platforms and About are available for review;
-          other interior routes remain holding pages until later phases.
+          The address may be mistyped, or the page is not part of this preview.
+          Draft pages for services, platforms, About, work concepts and
+          insights are open for review; inquiry routes remain holding pages
+          until later phases.
         </p>
         <div className={styles.statusActions}>
           <Link className={styles.statusAction} href="/">

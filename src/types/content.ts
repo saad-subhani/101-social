@@ -105,17 +105,21 @@ type CaseStudyBase = {
   title: string;
   category: string;
   status: ContentStatus;
+  summary: string;
   objective: string;
   approach: string;
   execution: string[];
-  media: MediaItem[];
+  deliverables: string[];
+  heroMedia: MediaPlaceholder;
+  galleryMedia: MediaPlaceholder[];
+  videoMedia?: MediaPlaceholder;
   relatedSlugs?: string[];
 };
 
 export type VerifiedCaseStudy = CaseStudyBase & {
   type: "verified";
   client: string;
-  metrics?: Metric[];
+  metrics: Metric[];
 };
 
 export type IllustrativeCaseStudy = CaseStudyBase & {
@@ -126,16 +130,23 @@ export type IllustrativeCaseStudy = CaseStudyBase & {
 
 export type CaseStudy = VerifiedCaseStudy | IllustrativeCaseStudy;
 
+export type ArticleSection = {
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+};
+
 export type Article = {
   slug: string;
   title: string;
   summary: string;
   status: ContentStatus;
-  category?: string;
+  category: string;
   publishedAt?: string;
   author?: string;
-  body: string;
-  media?: MediaItem;
+  keyPoints: string[];
+  sections: ArticleSection[];
+  cover: MediaPlaceholder;
   relatedSlugs?: string[];
 };
 

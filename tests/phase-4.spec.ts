@@ -12,6 +12,8 @@ import {
   services,
 } from "../src/content/services";
 import type { MediaPlaceholder } from "../src/types/content";
+import { publishedArticles } from "../src/content/insights";
+import { publishedCaseStudies } from "../src/content/work";
 
 const manifest = JSON.parse(
   fs.readFileSync(
@@ -30,6 +32,11 @@ const draftRoutes = [
 const builtRoutes = new Set([
   "/",
   ...draftRoutes,
+  "/work",
+  ...publishedCaseStudies.map((caseStudy) => `/work/${caseStudy.slug}`),
+  "/insights",
+  ...publishedArticles.map((article) => `/insights/${article.slug}`),
+  "/news",
   ...Object.keys(routePreviews),
 ]);
 

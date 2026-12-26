@@ -10,9 +10,11 @@ export type NavigationGroup = {
 };
 
 /**
- * Navigation targets mirror the planned public route map. Phase 4 ships the
- * homepage, services hub, eight service pages, three platform pages and About
- * as noindex drafts; /work, /insights, /contact, /creators and /press remain
+ * Navigation targets mirror the planned public route map. Phase 4 shipped the
+ * services hub, eight service pages, three platform pages and About as noindex
+ * drafts; Phase 5 adds the Work archive and concept detail pages, the Insights
+ * index and article detail pages, and a news page linked contextually from
+ * Insights (not from this navigation). /contact, /creators and /press remain
  * noindex holding pages. Keep labels and hrefs centralized so the header,
  * mobile drawer, footer and tests cannot drift apart.
  */

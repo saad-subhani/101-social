@@ -13,8 +13,6 @@ type RelatedAction = {
   label: string;
 };
 
-const inquiryPaths = new Set(["/contact", "/creators", "/press"]);
-
 function getRelatedAction(path: RoutePreview["path"]): RelatedAction {
   switch (path) {
     case "/contact":
@@ -22,17 +20,14 @@ function getRelatedAction(path: RoutePreview["path"]): RelatedAction {
     case "/creators":
     case "/press":
       return { href: "/contact", label: "Brand inquiry" };
-    default:
-      return { href: "/services", label: "All services" };
   }
 }
 
 /**
- * Honest placeholder page for routes that are linked from the shell but whose
- * real content, forms or offerings are not built yet. No data is collected.
+ * Honest placeholder page for inquiry routes that are linked from the shell
+ * but whose forms are not built yet. No data is collected.
  */
 export function RouteHoldingPage({ preview }: RouteHoldingPageProps) {
-  const isInquiry = inquiryPaths.has(preview.path);
   const relatedAction = getRelatedAction(preview.path);
 
   return (
@@ -45,7 +40,7 @@ export function RouteHoldingPage({ preview }: RouteHoldingPageProps) {
 
         <header className={styles.header}>
           <div className={styles.statusRow}>
-            <span className={styles.statusBadge}>Holding page · Phase 4</span>
+            <span className={styles.statusBadge}>Holding page · Phase 5</span>
             <span className={styles.family}>{preview.family}</span>
           </div>
           <h1 className={styles.title}>{preview.title}</h1>
@@ -80,11 +75,7 @@ export function RouteHoldingPage({ preview }: RouteHoldingPageProps) {
               </div>
               <div className={styles.statusRowItem}>
                 <dt>Forms</dt>
-                <dd>
-                  {isInquiry
-                    ? "Not built — nothing is collected"
-                    : "Not applicable on this page"}
-                </dd>
+                <dd>Not built — nothing is collected</dd>
               </div>
             </dl>
           </aside>

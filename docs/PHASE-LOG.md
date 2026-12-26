@@ -1,6 +1,6 @@
 # Phase log — 101 Social
 
-Only completed phases are marked done below. All command results and browser checks are from the date and environment stated. The owner-approved 10-phase sequence takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`; Phase 1 and Phase 2 scopes were approved before implementation, Phase 3 was approved after Phase 2 review, and Phase 4 followed the owner's “keep going” after the Phase 3 report. Phase 4 is awaiting owner review before Phase 5.
+Only completed phases are marked done below. All command results and browser checks are from the date and environment stated. The owner-approved 10-phase sequence takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`; Phase 1 and Phase 2 scopes were approved before implementation, Phase 3 was approved after Phase 2 review, Phase 4 followed the owner's “keep going” after the Phase 3 report, and Phase 5 followed the owner's “keep going” after the Phase 4 report. Phase 5 is complete and awaiting owner review; Phase 6 has not started.
 
 ## Phase 1 — Foundation scaffold, tokens, route matrix and evidence
 
@@ -489,5 +489,92 @@ Phase 5 in the owner's phase sequence has not started. Wait for explicit owner a
 
 ---
 
+## Phase 5 log — 26 December 2026
+**Date / phase / scope:** 26 December 2026 — Phase 5: Work archive and case-study detail, Insights index and article detail, and a News empty-state template with original draft content. Followed the owner's “keep going” after the Phase 4 report; all routes stayed `noindex, nofollow` review drafts, no forms, API routes or production media were built, and 35 non-font media slots remained `pending_approval`.
+
+### Implemented files and routes
+- **Content/types/helpers:** new `src/content/work.ts` (3 published illustrative concepts `product-storytelling`, `launch-moments`, `always-on-series` + draft gate fixture `unpublished-preview-example`; `workPage`, `publishedCaseStudies`, `workCategories`, `isPublishableCaseStudy`, `getPublishedCaseStudy`, `getRelatedCaseStudies`), `src/content/insights.ts` (3 published original articles `briefs-that-leave-room`, `creator-fit-beyond-reach`, `measurement-after-the-scroll` + draft gate fixture `unpublished-article-example`; `insightsPage`, `publishedArticles`, `insightCategories`, `isPublishableArticle`, `getPublishedArticle`, `getRelatedArticles`), `src/content/news.ts` (`newsPage`, empty `newsUpdates`, `publishedNewsUpdates`), `src/lib/category.ts` (`resolveActiveCategory`, `countItemsByCategory`); `src/types/content.ts` extended with `ArticleSection`, `Article` and `Metric` fields.
+- **Templates/shared UI:** new `src/components/routes/{WorkArchive,WorkCard,CaseStudyDetail,InsightsIndex,ArticleCard,ArticleDetail,NewsPage}/` (Server Component templates + CSS Modules) and `src/components/ui/{CategoryFilter,EmptyState}/`. `CategoryFilter` renders server-rendered internal links with counts and `aria-current="true"`; `EmptyState` renders reusable empty-state blocks. All Phase 5 pages reuse `PreviewStrip`, `Breadcrumbs`, `ClosingCta`, `MediaFrame` and `Reveal`.
+- **Route files:** `/work` (`src/app/(site)/work/page.tsx`) and `/insights` (`src/app/(site)/insights/page.tsx`) are dynamic Server Components awaiting `searchParams` and resolving `?category=` with `resolveActiveCategory`; `/work/[slug]/page.tsx` and `/insights/[slug]/page.tsx` use `generateStaticParams` from published entries only + `dynamicParams = false` + `notFound()`; `/news/page.tsx` is static. `generateMetadata` derives titles/descriptions from typed content.
+- **Work archive (`/work`):** preview strip; hero with breadcrumbs, “Start a campaign” `/contact`, “Explore services” `/services`, archive status panel (`work-count` 03); derived category filter (`All` + 3 categories) and `work-results-count`; three `WorkCard` items labelled “Illustrative concept” with no client/result/metric links; honesty note; filtered empty state with “Show all concepts” when a category has no visible items; all-empty state when no items are publishable; closing CTA `/contact` and `/services`. Invalid, unknown, differently-cased and draft-only categories fall back to all items.
+- **Case-study detail (`/work/[slug]`):** preview strip, breadcrumbs (Home / Work / title), category eyebrow, H1/summary, “All work” `/work`, illustrative disclaimer (`illustrative-disclaimer`) or verified client line and metrics only when approved data exists; sections for objective, approach, ink execution band (numbered steps), deliverables with `CheckIcon` list, two-frame gallery (`gallery-slots`), 16:9 `reel`-art video placeholder slot, conditional verified-results metrics list, related concept cards (`related-work`, 2 per concept) and closing CTA. No `<img>`, `<video>`, player controls, blockquote, client name or metric renders for the illustrative concepts.
+- **Insights index (`/insights`):** preview strip; hero with breadcrumbs, CTAs, reading-list status panel (`insights-count` 03); derived category filter (`All` + 3 categories) and `insights-results-count`; three `ArticleCard` items with category, “Original article” badge and the explicit note “Author and date unset until verified”; filtered/all-empty states; contextual news cross-link section (`news-crosslink` → `/news`); closing CTA `/contact` and `/work`.
+- **Article detail (`/insights/[slug]`):** preview strip, breadcrumbs (Home / Insights / title), H1/summary, “All insights” `/insights`, unset-metadata note (no `<time>`, byline or date), 16:9 cover placeholder, “In short” key-points list (`article-key-points`), structured section blocks (`article-section`) with optional bullet lists, draft note (`draft-note`), two related `ArticleCard` items (`related-articles`) and closing CTA `/contact` and `/work`.
+- **News (`/news`):** preview strip, hero with breadcrumbs, CTAs `/contact` and `/insights`, newsroom status panel (`news-count` 00), meaningful empty state (`news-empty`: “No news updates to share yet.”) with `/insights` and `/press` links, and closing CTA `/contact` and `/press`. News updates render only from published non-empty entries (currently none). `/news` is not in the header/footer navigation; it is linked contextually from `/insights`.
+- **Remaining holding pages/shell wording:** `src/config/route-previews.ts` trimmed to `/contact`, `/creators` and `/press`; `RouteHoldingPage` now shows “Holding page · Phase 5” and simplified inquiry-only related actions; `SiteHeader` mega-menu/drawer notes, `SiteFooter` preview note, `src/config/navigation.ts` comment, `src/app/not-found.tsx` wording and `scripts/audit-media.mjs` report wording updated for Phase 5.
+- **Tests/tooling/docs:** new `tests/phase-5.spec.ts` (10 tests); updated `tests/holding-pages.spec.ts` (19 nav hrefs = `/` + 13 Phase 4 + `/work` + `/insights` + 3 holding; Phase 5 label/copy/404) and `tests/phase-4.spec.ts` built-route set; deleted `scripts/capture-phase-4.mjs`, added `scripts/capture-phase-5.mjs` and `package.json` script `capture:phase-5`; regenerated `docs/MEDIA-AUDIT.md`; added 30 screenshots in `docs/screenshots/phase-5/`; updated docs and root `change.md`.
+- **Built routes:** Next.js 16.5.3 production build reports 26 page routes: `/`, 13 Phase 4 routes, `/work` (`ƒ`), `/work/[slug]` with 3 SSG children (`product-storytelling`, `launch-moments`, `always-on-series`), `/insights` (`ƒ`), `/insights/[slug]` with 3 SSG children (`briefs-that-leave-room`, `creator-fit-beyond-reach`, `measurement-after-the-scroll`), `/news`, and 3 holding routes (`/contact`, `/creators`, `/press`); plus `/_not-found` and `/icon.svg`. No API routes, forms, sitemap, robots, schema, `/privacy` or `/terms` exist.
+
+### Commands executed + actual results
+- `npm run lint` → exit 0, no findings.
+- `npm run typecheck` → exit 0, no findings.
+- `npm run audit:media` → exit 0; `Media audit: 37 slots / downloaded: 2 / pending_approval: 35 / errors: 0, warnings: 0`; report written to `docs/MEDIA-AUDIT.md` with Phase 5 wording.
+- `npm run test:e2e` → Next.js 16.5.3 production build succeeded with 26 page routes; Playwright Chromium **35 passed (33.7s)** on the final run.
+- `npm run start -- --hostname 127.0.0.1 --port 3100` + `npm run capture:phase-5` → printed `Draft work detail status: 404` and `Captured Phase 5 screenshots in docs\screenshots\phase-5`; 30 screenshots; no browser console or page errors; production server stopped afterward.
+
+### Playwright coverage (35 passing tests)
+- `phase-5.spec.ts` (10): (1) content model/gating/category helpers — 4 case studies with 3 publishable illustrative concepts, derived categories, draft fixture excluded, verified-vs-illustrative gating including missing client/metrics/evidence/status failures, manifest `pending_approval` checks, related concepts, 4 articles with 3 publishable entries, unset author/date, original section/key-point shapes, draft article gate, empty news, `resolveActiveCategory`/`countItemsByCategory` and copy scans for “101digital”/reference names/URLs; (2) Work archive — honest page checks (status/title/noindex/H1/no forms/no unapproved media/internal-only links/no `<time>`), preview strip, count “03”, three illustrative cards, no draft category/slug text, derived filters and `aria-current`, active filter URL, results count, placeholder figures and honesty note; filtered category returns 1 card, duplicate params use first value, invalid/draft/case-mismatch categories fall back to all 3; (3) case-study detail — all 3 concepts render preview strip, breadcrumbs, H1, disclaimer, placeholders including `reel` video slot and gallery slots, objective/approach, numbered execution list, deliverables list, related cards and closing CTA, with no client line, metrics or blockquotes; (4) draft and unknown work detail slugs return real 404 with `noindex` and no leaked draft copy; (5) Insights index — 3 article cards with “Original article”, unset-metadata note, no `<time>`, derived filters/counts, placeholders, contextual `/news` cross-link while `/news` stays out of header/footer, valid category filter returns 1 card, invalid/draft/case-mismatch categories fall back to all 3; (6) article detail — all 3 articles render preview strip, breadcrumbs, cover/related placeholders, key points, structured sections/bullets, draft note, related cards and closing CTA, with no draft/byline/date text; (7) draft and unknown article slugs return real 404 with `noindex`; (8) News — H1, preview strip, count “00”, no update cards/lists, meaningful empty state with `/insights` and `/press` links, `/news` absent from header/footer, closing CTA, no invented announcement wording; (9) no-JavaScript run — `/work?category=Ambassador%20program` shows exactly `always-on-series`, `/insights?category=Measurement` shows exactly `measurement-after-the-scroll`, filter links point to `/work`, and `/news` empty state is visible; (10) overflow — the five representative Phase 5 routes at 320/768px and five routes at 390, 1024, 1440 and 1920px have no horizontal document overflow.
+- `holding-pages.spec.ts` (6): navigation covers `/` + 13 Phase 4 drafts + 2 Phase 5 indexes + 3 holding routes (19 unique hrefs; `/news` and detail routes excluded); all 19 linked routes return 200 with `noindex`/`nofollow`, one visible H1, no forms, no unapproved media and internal-only links, with “Holding page · Phase 5” only on the 3 holding routes; `/press` holding copy; inquiry pages state nothing is collected; holding pages do not overflow at 320/768px; `/phase-5-unknown-route` returns real HTTP 404 with updated wording and working “Back to the homepage” link.
+- `phase-4.spec.ts` (6, updated built-route set) plus `homepage.spec.ts` (5), `shell.spec.ts` (6) and `site-config.spec.ts` (2) — unchanged assertions still pass in the same 35-test run.
+
+### Screenshots and manual checks
+All screenshots are the project's own Phase 5 build, captured from the production server on `http://127.0.0.1:3100` and stored under `docs/screenshots/phase-5/`:
+
+| File | Viewport | Dimensions |
+|---|---|---|
+| `work-archive-desktop-top.png` | 1440×900 | 1440×900 |
+| `work-archive-desktop-full.png` | 1440×900 | 1440×3629 |
+| `work-archive-filtered-desktop-full.png` | 1440×900 | 1440×3251 |
+| `work-archive-tablet-top.png` | 768×1024 | 768×1024 |
+| `work-archive-tablet-full.png` | 768×1024 | 768×4113 |
+| `work-archive-mobile-top.png` | 390×844 | 390×844 |
+| `work-archive-mobile-full.png` | 390×844 | 390×5464 |
+| `case-study-desktop-top.png` | 1440×900 | 1440×900 |
+| `case-study-desktop-full.png` | 1440×900 | 1440×7457 |
+| `case-study-alt-desktop-full.png` | 1440×900 | 1440×7215 |
+| `case-study-tablet-full.png` | 768×1024 | 768×8896 |
+| `case-study-mobile-full.png` | 390×844 | 390×8249 |
+| `insights-index-desktop-top.png` | 1440×900 | 1440×900 |
+| `insights-index-desktop-full.png` | 1440×900 | 1440×3559 |
+| `insights-index-filtered-desktop-full.png` | 1440×900 | 1440×3536 |
+| `insights-index-tablet-top.png` | 768×1024 | 768×1024 |
+| `insights-index-tablet-full.png` | 768×1024 | 768×4101 |
+| `insights-index-mobile-top.png` | 390×844 | 390×844 |
+| `insights-index-mobile-full.png` | 390×844 | 390×5444 |
+| `article-desktop-top.png` | 1440×900 | 1440×900 |
+| `article-desktop-full.png` | 1440×900 | 1440×5151 |
+| `article-alt-desktop-full.png` | 1440×900 | 1440×5191 |
+| `article-tablet-full.png` | 768×1024 | 768×5679 |
+| `article-mobile-full.png` | 390×844 | 390×6379 |
+| `news-desktop-top.png` | 1440×900 | 1440×900 |
+| `news-desktop-full.png` | 1440×900 | 1440×2561 |
+| `news-tablet-full.png` | 768×1024 | 768×2566 |
+| `news-mobile-full.png` | 390×844 | 390×3348 |
+| `holding-press-desktop-full.png` | 1440×900 | 1440×1482 |
+| `not-found-draft-work-desktop.png` | 1440×900 | 1440×900 |
+
+- Visually reviewed after capture: work archive top/full, filtered archive, case-study desktop top/full and mobile, Insights index top/full/filtered, article desktop top/full and mobile, news desktop/full and mobile, mobile archive top/full, `/press` holding page and the draft-work 404. Not every individual tablet capture was individually opened.
+- Automated checks confirmed no horizontal overflow on representative Phase 5 routes from 320px to 1920px, no console/page errors, no unapproved media, no forms and internal-only links; the draft work detail returned HTTP 404 in the capture run.
+- **Not yet run:** Firefox, WebKit, automated axe, real 200% browser zoom, screen-reader smoke, real-device testing, Lighthouse/performance measurements, full-site responsive QA with real media/content, form/API tests, deployment smoke tests. No unverified claim is made for these.
+
+### Media
+- **Manifest slots:** 37 total. **Downloaded fonts:** 2. **Pending approval:** 35. **Approved photography/video/logo/proof media:** 0. **Audit errors/warnings:** 0/0.
+- The two downloaded files remain the open-source Manrope and Inter WOFF2 files under SIL OFL 1.1 (hashes unchanged from Phase 2).
+- Phase 5 pages render 33 original CSS/SVG `MediaFrame` placeholder frames across the current routes using existing `pending_approval` manifest ids: Work archive 3 card placeholders (`work-feature-01/02/03`); each case-study detail 6 frames (hero `work-feature-0x`, two `work-detail-gallery` frames at 3:2 and 4:5, one `work-detail-video · 16:9` with `reel` art, two related cards); Insights index 3 card covers (`insight-cover · 16:9`); each article detail 3 frames (cover plus two related covers); News 0 (empty state). No `<img>`, `<video>`, `<iframe>`, canvas, play control, client logo or fake work is rendered.
+- All 35 non-font slots remain `pending_approval`; `docs/asset-manifest.json` and downloaded media were not modified in Phase 5; `docs/MEDIA-AUDIT.md` regenerated with Phase 5 wording.
+
+### Open issues and decisions carried forward
+- Owner review/sign-off of Phase 5 Work/Insights/News draft copy and templates (D-06, D-08, D-09, D-10) and the earlier working defaults (palette, fonts, wordmark/favicon, shell, motion) and Phase 4 drafts.
+- 35 media/proof slots blocked on approvals and releases; trust modules remain hidden while empty; no verified client names, metrics, quotes, results, bylines, dates or news updates exist; News stays empty; homepage Insights stays omitted; About team panel shows pending status only.
+- Unresolved owner decisions (full list with IDs in root `change.md`): role/placement of “101digital”; confirmed services/platforms and launch route set including whether `/news`, `/work/[slug]` and `/insights/[slug]` belong at launch; media source model, releases, permissions and budgets; legal/contact/domain/team/location details; privacy/terms/consent/analytics; form provider, recipient, spam protection and privacy wording; verified work/trust/team data; browser/axe/zoom/device/performance QA scope; ESLint 9 deprecation/upgrade path; deployment plan.
+- Playwright assertions expect the Phase 5 holding label on the three remaining inquiry routes, the three illustrative concepts and derived categories, unset article metadata, the empty news state and real 404s for phase-5 draft fixtures; update deliberately as later phases replace or populate them.
+- No sitemap, robots file, canonicals, Open Graph images, schema or indexing; all responses stay `noindex, nofollow`.
+- ESLint 9.39.5 remains clean for the peer tree but prints a deprecation notice on install.
+
+### Next step (await approval)
+Phase 6 has not started. Wait for explicit owner approval of Phase 5 and review of `change.md` before beginning it.
+
+---
+
 ## Later phases
-Not started (Phase 5 onward). Add one entry per approved phase using the same structure and actual evidence only.
+Not started (Phase 6 onward). Add one entry per approved phase using the same structure and actual evidence only.

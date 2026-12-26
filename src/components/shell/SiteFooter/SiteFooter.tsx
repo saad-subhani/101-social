@@ -19,10 +19,10 @@ export function SiteFooter() {
               reach the audiences that matter.
             </p>
             <p className={styles.previewNote}>
-              Phase 4 draft preview. Services, platform and About pages are
-              drafts for owner review; work, insights and inquiry pages remain
-              holding pages for now. Contact details, social links and legal
-              pages appear only after approval.
+              Phase 5 draft preview. Services, platform, About, work concept,
+              insight and news pages are drafts for owner review; inquiry pages
+              remain holding pages for now. Contact details, social links and
+              legal pages appear only after approval.
             </p>
           </div>
 

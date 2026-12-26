@@ -1,4 +1,4 @@
-export type RoutePath = "/work" | "/insights" | "/contact" | "/creators" | "/press";
+export type RoutePath = "/contact" | "/creators" | "/press";
 
 export type RoutePreview = {
   path: RoutePath;
@@ -9,30 +9,12 @@ export type RoutePreview = {
 };
 
 /**
- * Honest holding-page copy for the routes that remain unfinished after Phase 4.
- * Services, platforms and About now have draft templates; these five routes
- * still reserve URLs so navigation works without pretending that unfinished
- * work, articles, forms or inquiry channels are live.
+ * Honest holding-page copy for the inquiry routes that remain unfinished after
+ * Phase 5. Work, insights and news now have draft templates; contact, creator
+ * and press still reserve URLs so navigation works without pretending that
+ * unfinished forms or inquiry channels are live.
  */
 export const routePreviews: Record<RoutePath, RoutePreview> = {
-  "/work": {
-    path: "/work",
-    title: "Work",
-    family: "Work archive",
-    summary:
-      "This page will hold a filterable archive of approved 101 Social case studies or clearly labelled illustrative concepts.",
-    planned:
-      "No client names, results, media or quotes appear until they are verified and approved. If no cases are ready at launch, this page will show a meaningful empty state rather than invented work.",
-  },
-  "/insights": {
-    path: "/insights",
-    title: "Insights",
-    family: "Insights index",
-    summary:
-      "This page will collect original 101 Social articles and practical notes.",
-    planned:
-      "Articles will be drafted and approved individually. No third-party coverage, reworded competitor articles or placeholder marketing filler is planned for this index.",
-  },
   "/contact": {
     path: "/contact",
     title: "Brand inquiry",

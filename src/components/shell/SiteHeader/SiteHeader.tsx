@@ -277,8 +277,8 @@ export function SiteHeader() {
                         Explore the service areas planned for 101 Social.
                       </p>
                       <p className={styles.megaNote}>
-                        Phase 4 draft service pages for owner review. Offerings
-                        and scope remain pending confirmation.
+                        Draft service pages for owner review. Offerings and
+                        scope remain pending confirmation.
                       </p>
                       <Link
                         href="/services"
@@ -549,9 +549,9 @@ export function SiteHeader() {
               </div>
 
               <p className={styles.drawerNote}>
-                Phase 4 draft preview. Services, platform and About pages are
-                drafts for review; work, insights and inquiry pages are holding
-                pages. No forms or personal data collection yet.
+                Phase 5 draft preview. Services, platform, About, work concept
+                and insight pages are drafts for review; inquiry pages remain
+                holding pages. No forms or personal data collection yet.
               </p>
             </div>
           </div>
