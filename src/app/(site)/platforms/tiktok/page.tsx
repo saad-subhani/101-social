@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { RouteHoldingPage } from "@/components/routes/RouteHoldingPage/RouteHoldingPage";
-import { routePreviews } from "@/config/route-previews";
+import { PlatformDetail } from "@/components/routes/PlatformDetail/PlatformDetail";
+import { getPlatform } from "@/content/platforms";
 
-const preview = routePreviews["/platforms/tiktok"];
+const platform = getPlatform("tiktok");
 
 export const metadata: Metadata = {
-  title: preview.title,
-  description: preview.summary,
+  title: platform.name,
+  description: `${platform.summary} Draft platform page — pending owner approval.`,
 };
 
 export default function TikTokPage() {
-  return <RouteHoldingPage preview={preview} />;
+  return <PlatformDetail platform={platform} />;
 }

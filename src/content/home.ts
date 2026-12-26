@@ -148,7 +148,7 @@ export type HomeService = {
   href: string;
 };
 
-/** Proposed service areas; every link opens a holding page during Phase 3. */
+/** Proposed service areas; Phase 4 replaced every target with a draft service page. */
 export const proposedServices: HomeService[] = [
   {
     id: "influencer-campaigns",
@@ -161,11 +161,11 @@ export const proposedServices: HomeService[] = [
   },
   {
     id: "creator-sourcing",
-    title: "Creator sourcing",
+    title: "Creator & celebrity partnerships",
     outcome: "A shortlist chosen for fit, not follower count alone.",
     description:
       "Research and outreach across creators and talent, with audience, craft and brand-safety criteria agreed up front.",
-    linkLabel: "Explore creator sourcing",
+    linkLabel: "Explore creator partnerships",
     href: "/services/creator-sourcing",
   },
   {
@@ -179,11 +179,11 @@ export const proposedServices: HomeService[] = [
   },
   {
     id: "paid-social",
-    title: "Paid social",
+    title: "Paid amplification",
     outcome: "Approved creator content, extended through paid media.",
     description:
       "Paid amplification planning for approved assets, with clear access, testing and reporting expectations.",
-    linkLabel: "Explore paid social",
+    linkLabel: "Explore paid amplification",
     href: "/services/paid-social",
   },
   {

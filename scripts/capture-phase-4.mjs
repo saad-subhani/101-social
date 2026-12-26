@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const baseURL = process.env.PREVIEW_URL ?? "http://127.0.0.1:3100";
-const outputDir = path.join(process.cwd(), "docs", "screenshots", "phase-3");
+const outputDir = path.join(process.cwd(), "docs", "screenshots", "phase-4");
 
 fs.mkdirSync(outputDir, { recursive: true });
 
@@ -20,6 +20,25 @@ async function settleReveals(page) {
     await new Promise((resolve) => window.setTimeout(resolve, 250));
   });
   await page.waitForTimeout(250);
+}
+
+async function captureTopAndFull(page, slug) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: path.join(outputDir, `${slug}-top.png`) });
+  await settleReveals(page);
+  await page.screenshot({
+    path: path.join(outputDir, `${slug}-full.png`),
+    fullPage: true,
+  });
+}
+
+async function captureFull(page, slug) {
+  await settleReveals(page);
+  await page.screenshot({
+    path: path.join(outputDir, `${slug}-full.png`),
+    fullPage: true,
+  });
 }
 
 const browser = await chromium.launch();
@@ -39,17 +58,10 @@ try {
   });
   desktopPage.on("pageerror", (error) => errors.push(error.message));
 
-  await desktopPage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
-  await desktopPage.screenshot({
-    path: path.join(outputDir, "home-desktop-top.png"),
-  });
-  await settleReveals(desktopPage);
-  await desktopPage.screenshot({
-    path: path.join(outputDir, "home-desktop-full.png"),
-    fullPage: true,
-  });
+  await desktopPage.goto(`${baseURL}/services`, { waitUntil: "networkidle" });
+  await captureTopAndFull(desktopPage, "services-hub-desktop");
 
-  await desktopPage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
+  await desktopPage.goto(`${baseURL}/services`, { waitUntil: "networkidle" });
   await desktopPage.getByRole("button", { name: "Services" }).click();
   await desktopPage
     .locator("#header-services-menu")
@@ -62,13 +74,29 @@ try {
   await desktopPage.goto(`${baseURL}/services/influencer-campaigns`, {
     waitUntil: "networkidle",
   });
+  await captureTopAndFull(desktopPage, "service-detail-desktop");
+
+  await desktopPage.goto(`${baseURL}/services/process`, {
+    waitUntil: "networkidle",
+  });
+  await captureFull(desktopPage, "service-process-desktop");
+
+  await desktopPage.goto(`${baseURL}/platforms/instagram`, {
+    waitUntil: "networkidle",
+  });
+  await captureTopAndFull(desktopPage, "platform-detail-desktop");
+
+  await desktopPage.goto(`${baseURL}/about`, { waitUntil: "networkidle" });
+  await captureTopAndFull(desktopPage, "about-desktop");
+
+  await desktopPage.goto(`${baseURL}/work`, { waitUntil: "networkidle" });
   await desktopPage.screenshot({
-    path: path.join(outputDir, "holding-page-desktop.png"),
+    path: path.join(outputDir, "holding-work-desktop.png"),
   });
 
   expectingNotFound = true;
   const notFoundResponse = await desktopPage.goto(
-    `${baseURL}/phase-3-unknown-route`,
+    `${baseURL}/phase-4-unknown-route`,
     { waitUntil: "networkidle" },
   );
   console.log("404 status:", notFoundResponse?.status());
@@ -86,15 +114,11 @@ try {
   });
   tabletPage.on("pageerror", (error) => errors.push(error.message));
 
-  await tabletPage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
-  await tabletPage.screenshot({
-    path: path.join(outputDir, "home-tablet-top.png"),
-  });
-  await settleReveals(tabletPage);
-  await tabletPage.screenshot({
-    path: path.join(outputDir, "home-tablet-full.png"),
-    fullPage: true,
-  });
+  await tabletPage.goto(`${baseURL}/services`, { waitUntil: "networkidle" });
+  await captureTopAndFull(tabletPage, "services-hub-tablet");
+
+  await tabletPage.goto(`${baseURL}/about`, { waitUntil: "networkidle" });
+  await captureFull(tabletPage, "about-tablet");
 
   const mobile = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -107,22 +131,33 @@ try {
   });
   mobilePage.on("pageerror", (error) => errors.push(error.message));
 
-  await mobilePage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
-  await mobilePage.screenshot({
-    path: path.join(outputDir, "home-mobile-top.png"),
-  });
-  await settleReveals(mobilePage);
-  await mobilePage.screenshot({
-    path: path.join(outputDir, "home-mobile-full.png"),
-    fullPage: true,
-  });
+  await mobilePage.goto(`${baseURL}/services`, { waitUntil: "networkidle" });
+  await captureTopAndFull(mobilePage, "services-hub-mobile");
 
-  await mobilePage.goto(`${baseURL}/`, { waitUntil: "networkidle" });
+  await mobilePage.goto(`${baseURL}/services`, { waitUntil: "networkidle" });
   await mobilePage.getByRole("button", { name: "Open menu" }).click();
   await mobilePage.getByTestId("mobile-drawer").waitFor({ state: "visible" });
   await mobilePage.waitForTimeout(400);
   await mobilePage.screenshot({
     path: path.join(outputDir, "mobile-drawer-open.png"),
+  });
+
+  await mobilePage.goto(`${baseURL}/services/influencer-campaigns`, {
+    waitUntil: "networkidle",
+  });
+  await captureFull(mobilePage, "service-detail-mobile");
+
+  await mobilePage.goto(`${baseURL}/platforms/instagram`, {
+    waitUntil: "networkidle",
+  });
+  await captureFull(mobilePage, "platform-detail-mobile");
+
+  await mobilePage.goto(`${baseURL}/about`, { waitUntil: "networkidle" });
+  await captureTopAndFull(mobilePage, "about-mobile");
+
+  await mobilePage.goto(`${baseURL}/work`, { waitUntil: "networkidle" });
+  await mobilePage.screenshot({
+    path: path.join(outputDir, "holding-work-mobile.png"),
   });
 
   await desktop.close();
@@ -133,7 +168,7 @@ try {
     console.error("Browser errors captured:", errors);
     process.exitCode = 1;
   } else {
-    console.log("Captured Phase 3 screenshots in", outputDir);
+    console.log("Captured Phase 4 screenshots in", outputDir);
   }
 } finally {
   await browser.close();

@@ -21,4 +21,4 @@ Both families are licensed under the **SIL Open Font License, Version 1.1**. Ful
 
 Both files begin with the `wOF2` signature and are loaded at build time through `next/font/local` (see `src/app/layout.tsx`). Only the Latin-weight normal subsets are shipped. Italic faces and extended subsets are not included.
 
-The font choice remains a Phase 2/3 working default pending owner sign-off; see `change.md` at the project root.
+The font choice remains a Phase 2–4 working default pending owner sign-off; see `change.md` at the project root.

@@ -5,12 +5,12 @@ Next.js App Router + TypeScript + React, CSS Modules + `globals.css`, npm, ESLin
 Server Components by default. Client components for menus, dialogs, previews, filters/forms and motion. Use next/image and next/link. Do not include reference site JS/CSS or backend.
 No CMS, database or auth requested. Keep local typed content files for initial release, add CMS only if owner requests it.
 
-### Pinned versions (set in Phase 1, unchanged in Phases 2–3)
+### Pinned versions (set in Phase 1, unchanged in Phases 2–4)
 - Runtime: `next@16.5.3`, `react@19.3.1`, `react-dom@19.3.1`, Node.js `>=20.9.0` (built on 26.1.0).
 - Types/tooling: `typescript@6.0.3`, `eslint@9.39.5`, `eslint-config-next@16.5.3`, `@playwright/test@1.66.1`, `@types/node@26.6.12`, `@types/react@19.3.4`, `@types/react-dom@19.3.0`.
 - TypeScript stays below 6.1 because `eslint-config-next@16.5.3` declares `<6.1.0` (TypeScript 7 is not used).
 - ESLint 9.39.5 is used because ESLint 10 conflicts with peer ranges of plugins bundled inside `eslint-config-next@16.5.3`. `npm ls --all` is clean; ESLint 9 now prints a deprecation notice, tracked in `REMAINING_ISSUES.md`.
-- Lockfile committed. No CSS framework, component library, motion library or state library installed. Phases 2 and 3 added no npm dependencies; the two fonts are static files in `public/media/fonts/` loaded through `next/font/local`.
+- Lockfile committed. No CSS framework, component library, motion library or state library installed. Phases 2–4 added no npm dependencies; the two fonts are static files in `public/media/fonts/` loaded through `next/font/local`.
 
 ## Phase 1 implementation (actual)
 ```text
@@ -141,8 +141,57 @@ Phase 3 architectural details:
 - **Media slots:** homepage uses six `MediaFrame` placeholders: `hero-portrait` (4:5), `hero-campaign` (16:9), `work-feature-01` (3:2 wide), `work-feature-02` (4:5), `work-feature-03` (3:2 wide), `capabilities-strategy` (4:5). No `<img>`, `<video>`, `<iframe>`, canvas or play control is rendered.
 - **Tests:** `tests/style-frame.spec.ts` and `scripts/capture-phase-2.mjs` were deleted; `capture:phase-3` replaces `capture:phase-2` in `package.json`.
 
+## Phase 4 implementation (actual, 26 December 2026)
+
+Thirteen reserved routes were replaced with reusable draft templates driven by typed draft content; the five remaining routes (`/work`, `/insights`, `/contact`, `/creators`, `/press`) stay holding pages. Shared shell, fonts, client boundaries and homepage continue unchanged except for wording harmonization.
+
+```text
+src/app/(site)/
+  services/page.tsx                                  ServiceHub wrapper
+  services/{influencer-campaigns,creator-sourcing,content-production,paid-social,ambassadors-affiliates,events-activations,process,measurement}/page.tsx  ServiceDetail wrappers
+  platforms/{instagram,tiktok,youtube}/page.tsx      PlatformDetail wrappers
+  about/page.tsx                                     AboutPage wrapper
+  page.tsx                                           homepage lead/pending-note wording updated
+src/components/
+  routes/ServiceHub/                                 NEW: hub template + CSS Module
+  routes/ServiceDetail/                              NEW: reusable service detail template + CSS Module
+  routes/PlatformDetail/                             NEW: reusable platform detail template + CSS Module
+  routes/AboutPage/                                  NEW: About template + CSS Module
+  routes/PreviewStrip/                               NEW: shared preview strip
+  routes/ClosingCta/                                 NEW: shared closing CTA band
+  routes/RouteHoldingPage/                           "Holding page · Phase 4", related-action switch trimmed
+  ui/Breadcrumbs/                                    NEW: breadcrumb navigation
+  ui/Icons.tsx                                       added CheckIcon
+  shell/SiteHeader/                                  Phase 4 mega-menu/drawer notes
+  shell/SiteFooter/                                  Phase 4 preview note
+src/content/
+  services.ts                                        NEW: 8 services, 3 groups, serviceHub, models, FAQs, placeholders
+  platforms.ts                                       NEW: Instagram, TikTok, YouTube
+  about.ts                                           NEW: About story, purpose, beliefs, approach, differentiators
+  home.ts                                            service-card titles/labels harmonized
+src/types/content.ts                                 service/platform/media/service-group types
+src/config/
+  navigation.ts                                      comment updated; hrefs unchanged
+  route-previews.ts                                  typed holding-page copy for the 5 remaining routes
+scripts/
+  capture-phase-4.mjs                                NEW: production capture -> docs/screenshots/phase-4/ (23 PNGs)
+tests/
+  phase-4.spec.ts                                    6 tests: content model + manifest slots, hub, 8 services, 3 platforms, About, overflow
+  holding-pages.spec.ts                              6 tests: 19-route coverage, holding pages, inquiry pages, overflow, 404
+```
+
+Built routes in Phase 4: `/` (Phase 3 draft homepage), 13 Phase 4 static draft routes (`/services`, eight `/services/*`, `/platforms/{instagram,tiktok,youtube}`, `/about`), 5 static holding pages (`/work`, `/insights`, `/contact`, `/creators`, `/press`), `/_not-found` (404 UI) and `/icon.svg` — 22/22 static pages in the production build.
+
+Phase 4 architectural details:
+- **Composition:** templates are Server Components except `Reveal` islands. Route files are thin wrappers that resolve content via `getService(slug)` / `getPlatform(slug)` or import `serviceHub` / `aboutPage`. There are no dynamic `[slug]` routes.
+- **Shared UI:** `PreviewStrip` renders the draft-review strip; `Breadcrumbs` renders labelled `<nav aria-label="Breadcrumb">` with `aria-current="page"`; `ClosingCta` renders a labelled CTA band; `Icons` adds `CheckIcon` for inclusion/consideration lists.
+- **Media:** each Phase 4 page renders exactly one `MediaFrame` (4:5 `portrait`) keyed to a manifest `pending_approval` slot: `capabilities-strategy` (hub), `service-<slug>` for the 8 services and 3 platforms, and `about-editorial` (About). That makes 19 CSS/SVG placeholders across built pages including the homepage's 6.
+- **Honest states:** service pages show a related-work empty state linking `/work`; platform pages show a non-affiliation disclaimer panel; About shows “Pending verified details” and renders partner/testimonial/award blocks only from `status: "published"` trust entries (currently empty). FAQs are static cards, not accordions.
+- **Remaining holding pages:** `route-previews.ts` and `RouteHoldingPage` now cover only `/work`, `/insights`, `/contact`, `/creators`, `/press`.
+- **Tests/tooling:** `scripts/capture-phase-3.mjs` deleted; `capture:phase-4` added in `package.json`; only `tests/phase-4.spec.ts` and `tests/holding-pages.spec.ts` changed (`homepage`, `shell`, `site-config` pass unchanged).
+
 ## Target folder structure (remaining work)
-Phases 1–3 currently use `src/app/(site)/`, `src/components/{brand,media,motion,routes,shell,ui}`, `src/content/{home,trust}.ts` and `src/config/{navigation,route-previews}.ts`. The tree below is indicative for later phases; create only components/routes required.
+Phases 1–4 currently use `src/app/(site)/`, `src/components/{brand,media,motion,routes,shell,ui}`, `src/content/{home,services,platforms,about,trust}.ts` and `src/config/{navigation,route-previews}.ts`. The tree below is indicative for later phases; create only components/routes required.
 ```text
 101-social/
   docs/
@@ -230,7 +279,7 @@ npm run typecheck
 npm run test:e2e
 npm run build
 npm run audit:media
-npm run capture:phase-3
+npm run capture:phase-4
 npm start
 ```
-`npm run test:e2e` builds the production bundle and runs Playwright against `next start` on `127.0.0.1:3100`. `npm run audit:media` verifies the manifest against disk and writes `docs/MEDIA-AUDIT.md`. `npm run capture:phase-3` expects a production server on `127.0.0.1:3100` (or `PREVIEW_URL`) and writes the 10 Phase 3 screenshots. Verify build in production mode; use e2e tests against production build where possible. Handle dev and preview environments separately from production.
+`npm run test:e2e` builds the production bundle and runs Playwright against `next start` on `127.0.0.1:3100`. `npm run audit:media` verifies the manifest against disk and writes `docs/MEDIA-AUDIT.md`. `npm run capture:phase-4` expects a production server on `127.0.0.1:3100` (or `PREVIEW_URL`) and writes the 23 Phase 4 screenshots. Verify build in production mode; use e2e tests against production build where possible. Handle dev and preview environments separately from production.

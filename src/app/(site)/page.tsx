@@ -322,7 +322,7 @@ export default function HomePage() {
               </h2>
               <p className={styles.sectionLead}>
                 These are the service areas currently proposed for 101 Social.
-                Each card links to an honest holding page for now.
+                Each card opens a Phase 4 draft service page for review.
               </p>
             </header>
           </Reveal>
@@ -353,8 +353,8 @@ export default function HomePage() {
           <Reveal>
             <p className={styles.pendingNote} data-testid="pending-note">
               Proposed service areas — pending owner confirmation of final
-              offerings. Each link opens a holding page that states nothing is
-              offered or collected yet.
+              offerings. Each link opens a Phase 4 draft service page for
+              review; no service, price or inquiry channel is live yet.
             </p>
           </Reveal>
         </div>

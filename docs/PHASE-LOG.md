@@ -1,6 +1,6 @@
 # Phase log — 101 Social
 
-Only completed phases are marked done below. All command results and browser checks are from the date and environment stated. The owner-approved 10-phase sequence takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`; Phase 1 and Phase 2 scopes were approved before implementation, and Phase 3 was approved after Phase 2 review. Phase 3 is awaiting owner review before Phase 4.
+Only completed phases are marked done below. All command results and browser checks are from the date and environment stated. The owner-approved 10-phase sequence takes precedence over the 8-phase table in `SYSTEM-PROMPT.md`; Phase 1 and Phase 2 scopes were approved before implementation, Phase 3 was approved after Phase 2 review, and Phase 4 followed the owner's “keep going” after the Phase 3 report. Phase 4 is awaiting owner review before Phase 5.
 
 ## Phase 1 — Foundation scaffold, tokens, route matrix and evidence
 
@@ -239,7 +239,7 @@ Phase 3: original homepage — replace the `noindex` style frame at `/` with app
 
 ## Phase 3 — Original homepage, honest illustrative sections and review evidence
 
-- **Status:** Complete — awaiting owner review before Phase 4
+- **Status:** Complete — approved by owner; Phase 4 followed
 - **Date:** 26 December 2026
 - **Environment:** Windows, Node.js 26.1.0, npm 11.13.0, Git 2.54.0, Chromium (Playwright 1.66.1), Next.js 16.5.3 production server
 - **Scope approved:** Owner approved proceeding to Phase 3 after reviewing Phase 2. Scope: replace the `noindex` style frame at `/` with the original homepage per `docs/HOMEPAGE.md`, honest media states, responsive behaviour and verified motion. No inner-page templates, forms, API routes or production media were built. All routes stay `noindex, nofollow`.
@@ -349,7 +349,145 @@ All screenshots are the project's own Phase 3 build, captured from the productio
 ### Next step (await approval)
 Phase 4: reusable service, platform and About page templates with original draft content (per the phase sequence), subject to owner confirmation of which offerings/routes are real and review of `change.md`. Do not begin Phase 4 until the owner explicitly approves Phase 3.
 
+## Phase 4 — Reusable service, platform and About draft templates
+
+- **Status:** Complete — awaiting owner review before Phase 5
+- **Date:** 26 December 2026
+- **Environment:** Windows, Node.js 26.1.0, npm 11.13.0, Git 2.54.0, Chromium (Playwright 1.66.1), Next.js 16.5.3 production server
+- **Scope approved:** Owner replied “keep going” after the Phase 3 report, treated as approval for Phase 4: reusable service, platform and About page templates with original draft content. `/work`, `/insights`, `/contact`, `/creators` and `/press` remained holding pages; no forms, API routes or production media were built. All routes stay `noindex, nofollow`.
+
+### Scope delivered
+- Replaced 13 reserved holding routes with thin Server Component wrappers (metadata + template call), no dynamic `[slug]` routes: `/services` (`ServiceHub`), eight `/services/*` pages (`ServiceDetail`), three `/platforms/*` pages (`PlatformDetail`) and `/about` (`AboutPage`). Reusable UI: `PreviewStrip`, `Breadcrumbs` (`src/components/ui/Breadcrumbs/`), `ClosingCta`.
+- Typed draft content added in `src/content/services.ts` (8 services, 3 groups, `serviceHub` models/FAQs/notes), `src/content/platforms.ts` (Instagram, TikTok, YouTube) and `src/content/about.ts`; `src/types/content.ts` extended. All copy is original 101 Social draft copy pending owner approval, with no pricing, timelines, client names, metrics or guarantees.
+- **Hub (`/services`):** preview strip, hero, grouped offerings (3 groups, 8 service cards), 3 proposed engagement models + pending note, 3 platform-focus cards + no-logos/no-partnership note, static FAQ cards and closing CTA.
+- **Service detail (8 pages):** hero with breadcrumbs, outcomes list, inclusions list, ink process band, honest related-work empty state linking `/work`, static FAQ cards and closing CTA.
+- **Platform detail (3 pages):** hero with visible non-affiliation disclaimer, format cards, creator-selection considerations, related-services cards, static FAQ cards and closing CTA; platform names are plain text only.
+- **About (`/about`):** hero story, purpose + statement, 3 beliefs, ink approach band (4 working steps), 3 differentiators, team/credentials pending panel (“Pending verified details”), closing CTA; partner/testimonial/award modules read only `published` trust entries and stay hidden while the arrays are empty.
+- **Placeholders:** exactly one `MediaFrame` per Phase 4 page (13 total, all 4:5 `portrait`): `capabilities-strategy` (hub), each service/platform's own `service-*` manifest slot, and `about-editorial` (About). No `<img>`, `<video>`, `<iframe>`, canvas, play control or fake proof is rendered.
+- **Holding pages:** `src/config/route-previews.ts` trimmed to 5 routes (`/work`, `/insights`, `/contact`, `/creators`, `/press`); `RouteHoldingPage` shows “Holding page · Phase 4” and inquiry pages still collect nothing.
+- **Homepage/shell wording:** homepage service-card titles harmonized to “Creator & celebrity partnerships” and “Paid amplification” (link labels updated too); section lead/pending note describe Phase 4 draft service pages; heading “Six ways we can help.” kept. Footer note, header mega-menu/drawer notes, 404/error copy and code comments updated for Phase 4 and the five remaining holding pages.
+- **Tests/tooling:** added `tests/phase-4.spec.ts` (6 tests); rewrote `tests/holding-pages.spec.ts` (6 tests for the 19-route map); `homepage.spec.ts` (5), `shell.spec.ts` (6) and `site-config.spec.ts` (2) unchanged; deleted `scripts/capture-phase-3.mjs`; added `scripts/capture-phase-4.mjs` and the `capture:phase-4` package script; updated media audit wording and media READMEs; added 23 screenshots under `docs/screenshots/phase-4/`.
+
+### Implemented files (actual)
+```text
+src/content/
+  services.ts                 NEW: 8 draft services, 3 groups, serviceHub, models, FAQs, notes, placeholders
+  platforms.ts                NEW: Instagram, TikTok, YouTube draft platform entries
+  about.ts                    NEW: draft About story, purpose, beliefs, approach, differentiators, team note
+  home.ts                     service-card titles/labels harmonized; Phase 4 comment
+src/types/content.ts          service/platform/media/service-group types for Phase 4 content
+src/components/
+  routes/ServiceHub/          NEW: hub template + CSS Module
+  routes/ServiceDetail/       NEW: reusable service detail template + CSS Module
+  routes/PlatformDetail/      NEW: reusable platform detail template + CSS Module
+  routes/AboutPage/           NEW: About template + CSS Module
+  routes/PreviewStrip/        NEW: shared draft preview strip
+  routes/ClosingCta/          NEW: shared closing CTA band
+  routes/RouteHoldingPage/    “Holding page · Phase 4”; related-action switch trimmed to remaining routes
+  ui/Breadcrumbs/             NEW: accessible breadcrumb navigation
+  ui/Icons.tsx                added CheckIcon
+  shell/SiteHeader/           mega-menu and drawer notes for Phase 4
+  shell/SiteFooter/           Phase 4 preview note
+src/app/
+  globals.css                 token comment updated; tokens unchanged
+  not-found.tsx               404 copy references draft services/platforms/About + remaining holding pages
+  (site)/services/page.tsx    ServiceHub wrapper
+  (site)/services/{influencer-campaigns,creator-sourcing,content-production,paid-social,ambassadors-affiliates,events-activations,process,measurement}/page.tsx  ServiceDetail wrappers
+  (site)/platforms/{instagram,tiktok,youtube}/page.tsx  PlatformDetail wrappers
+  (site)/about/page.tsx       AboutPage wrapper
+  (site)/page.tsx             homepage lead/pending-note wording updated
+src/config/
+  navigation.ts               Phase 4 comment; hrefs unchanged
+  route-previews.ts           trimmed to 5 remaining holding routes
+scripts/
+  audit-media.mjs             report wording updated for Phase 4 draft pages
+  capture-phase-4.mjs         NEW: 23-shot production capture -> docs/screenshots/phase-4/
+tests/
+  phase-4.spec.ts             NEW: 6 tests (content model + manifest slots, hub, 8 services, 3 platforms, About, overflow 320–1920)
+  holding-pages.spec.ts       rewritten: 6 tests for 19-route map, 5 holding pages, 404
+public/media/README.md, fonts/README.md   status wording updated to Phase 4
+```
+Deleted: `scripts/capture-phase-3.mjs`. Route count unchanged (19 page routes + `/_not-found` + `/icon.svg`); no dependencies added.
+
+### Routes produced by the production build
+| Route | Type | Phase 4 behaviour |
+|---|---|---|
+| `/` | Static prerender | 200; Phase 3 draft homepage, `noindex, nofollow`, 6 media placeholders |
+| 13 Phase 4 draft routes | Static prerenders | 200; `noindex, nofollow`; one template each with one 4:5 placeholder, static FAQ cards, internal-only links, no forms: `/services`, `/services/{influencer-campaigns,creator-sourcing,content-production,paid-social,ambassadors-affiliates,events-activations,process,measurement}`, `/platforms/{instagram,tiktok,youtube}`, `/about` |
+| 5 holding routes | Static prerenders | 200; `noindex`, “Holding page · Phase 4”, one visible H1, internal-only links, no forms: `/work`, `/insights`, `/contact`, `/creators`, `/press` |
+| `/_not-found` | Next.js internal | 404 UI for unknown paths; `noindex`, accessible heading, “Back to the homepage” link |
+| `/icon.svg` | Static asset | 200; provisional original geometric favicon, not approved brand media |
+
+Next.js reported 22/22 static pages generated. No API routes, forms, sitemap, robots file, Open Graph images, schema, `/news`, `/privacy`, `/terms`, `/work/[slug]` or `/insights/[slug]` exist.
+
+### Commands executed and actual results
+| Command | Result |
+|---|---|
+| `npm run lint` | Exit 0; no findings |
+| `npm run typecheck` | Exit 0; no findings |
+| `npm run audit:media` | Exit 0; `37 slots / downloaded: 2 / pending_approval: 35 / errors: 0, warnings: 0`; report written to `docs/MEDIA-AUDIT.md` |
+| `npm run test:e2e` (first full run) | Exit 0; 24 passed, 1 failed — hub test asserted “pending owner confirmation” in `models-note`, but the rendered text is `serviceHub.modelsNote` (“Draft engagement models — no pricing, minimum spend or turnaround time is published until confirmed.”). Test assertion corrected only; no app code changed. |
+| `npm run test:e2e` (final full run, after test-only fix) | Exit 0; Next.js 16.5.3 production build: compiled in 835ms, TypeScript 3.1s, 22/22 static pages in 834ms; Playwright Chromium **25 passed (23.1s)** |
+| `npm run start -- --hostname 127.0.0.1 --port 3100` then `npm run capture:phase-4` | Capture printed `404 status: 404` and `Captured Phase 4 screenshots in docs\screenshots\phase-4`; 23 screenshots; no browser console/page errors; production server stopped afterward |
+
+### Playwright coverage (25 passing tests)
+- `tests/phase-4.spec.ts` — 6 tests: (1) content model — 8 unique services, 3 groups, each draft with `service-*` placeholder slot tagged 4:5 and `relatedWorkSlugs: []`, 3 platforms with non-affiliation disclaimer and valid related service slugs, hub 3 models and ≥4 FAQs, About structures, internal closing CTA targets, no “101digital”/URLs/reference names in copy, and 13 unique placeholder slots all mapped to `pending_approval` manifest assets; (2) hub — status/title/robots/H1, preview strip, breadcrumbs, hero links, honest media/no forms/no external links/no “101digital”, 3 groups + 8 service cards with exact routes, 3 models + `serviceHub.modelsNote` + no-pricing wording, 3 platform cards + no-logos note, FAQ cards, closing CTA links, no holding label, internal links only, no console errors; (3) all 8 service pages — status/title/robots/H1, preview strip, breadcrumbs, placeholder, outcome count + heading, inclusion count + heading, 4 process steps + heading, related-work empty state linking `/work`, FAQ count + heading, closing CTA links, no holding label, internal links only; (4) all 3 platform pages — status/title/robots/H1, preview strip, breadcrumbs, visible disclaimer with non-affiliation wording, placeholder, format cards + heading, consideration list, related-service cards with exact routes, FAQ count, closing CTA links, no holding label, internal links only; (5) About — status/title/robots/H1, preview strip, breadcrumbs, hero links, placeholder, purpose heading + statement, 3 beliefs, 4 approach steps + `/services/process` link, 3 differentiators, “Pending verified details”, no approved partner/testimonial/award modules or blockquotes, no fabricated proof phrases, closing CTA links, no holding label, internal links only; (6) responsive overflow — all 13 draft routes at 320 and 768px plus 5 representative routes (`/services`, `/services/creator-sourcing`, `/services/process`, `/platforms/instagram`, `/about`) at 360, 390, 480, 1024, 1280, 1440 and 1920px, no horizontal document overflow.
+- `tests/holding-pages.spec.ts` — 6 tests: navigation covers exactly `/` + 13 Phase 4 drafts + 5 holding routes (19 unique hrefs); all 19 routes return 200 with `noindex`/`nofollow`, one visible H1, no forms, no unapproved media and only internal links, with the “Holding page · Phase 4” label and homepage back link only on the 5 holding routes; `/work` holding copy and back link; inquiry holding pages state nothing is collected; holding pages do not overflow at 320/768px; `/phase-4-unknown-route` returns real HTTP 404 with `noindex`, new 404 wording and working “Back to the homepage” link.
+- `tests/homepage.spec.ts` — 5 tests (unchanged): structure/honesty (including harmonized service-card links and title “Six ways we can help.”), self-hosted fonts, WCAG AA contrast pairs, Reveal, no overflow at 9 widths.
+- `tests/shell.spec.ts` — 6 tests (unchanged): desktop menus, sticky/active header, mobile drawer, tablet backdrop, footer approved links only, skip link.
+- `tests/site-config.spec.ts` — 2 tests (unchanged): placeholder guards and configured values.
+
+### Screenshots and manual checks
+All screenshots are the project's own Phase 4 build, captured from the production server on `http://127.0.0.1:3100` and stored under `docs/screenshots/phase-4/`:
+
+| File | Viewport | Dimensions |
+|---|---|---|
+| `services-hub-desktop-top.png` | 1440×900 | 1440×900 |
+| `services-hub-desktop-full.png` | 1440×900 | 1440×6393 |
+| `services-hub-tablet-top.png` | 768×1024 | 768×1024 |
+| `services-hub-tablet-full.png` | 768×1024 | 768×7935 |
+| `services-hub-mobile-top.png` | 390×844 | 390×844 |
+| `services-hub-mobile-full.png` | 390×844 | 390×9451 |
+| `service-detail-desktop-top.png` | 1440×900 | 1440×900 |
+| `service-detail-desktop-full.png` | 1440×900 | 1440×5414 |
+| `service-detail-mobile-full.png` | 390×844 | 390×7281 |
+| `service-process-desktop-full.png` | 1440×900 | 1440×5255 |
+| `platform-detail-desktop-top.png` | 1440×900 | 1440×900 |
+| `platform-detail-desktop-full.png` | 1440×900 | 1440×5118 |
+| `platform-detail-mobile-full.png` | 390×844 | 390×7427 |
+| `about-desktop-top.png` | 1440×900 | 1440×900 |
+| `about-desktop-full.png` | 1440×900 | 1440×5471 |
+| `about-tablet-full.png` | 768×1024 | 768×6339 |
+| `about-mobile-top.png` | 390×844 | 390×844 |
+| `about-mobile-full.png` | 390×844 | 390×7051 |
+| `services-menu-open.png` | 1440×900 | 1440×900 |
+| `mobile-drawer-open.png` | 390×844 | 390×844 |
+| `holding-work-desktop.png` | 1440×900 | 1440×900 |
+| `holding-work-mobile.png` | 390×844 | 390×844 |
+| `not-found-desktop.png` | 1440×900 | 1440×900 |
+
+- Visually reviewed after capture: services hub, service detail, platform detail and About desktop top and full pages; hub mobile top, About mobile top, mobile drawer open, desktop Services mega-menu open, `/work` holding page desktop and 404 desktop. Layout, typography, section rhythm, footer notes and “Media pending” placeholders were confirmed; not every individual tablet/mobile/service-process full capture was opened individually.
+- Automated checks confirmed no horizontal overflow on all 13 draft routes at 320/768px and representative routes through 1920px, no console/page errors, no unapproved media, no forms and internal-only links; the 404 route returned HTTP 404 in the capture run.
+- **Not yet run:** Firefox, WebKit, automated axe, real 200% browser zoom, screen-reader smoke, real-device testing, Lighthouse/performance measurements, full-site responsive QA with real media/content, form/API tests. No unverified claim is made for these.
+
+### Media
+- **Manifest slots:** 37 total. **Downloaded fonts:** 2. **Pending approval:** 35. **Approved photography/video/logo/proof media:** 0. **Audit errors/warnings:** 0/0.
+- The two downloaded files remain the open-source Manrope and Inter WOFF2 files under SIL OFL 1.1 (hashes unchanged from Phase 2).
+- Phase 4 pages render 13 original CSS/SVG `MediaFrame` placeholders (one per page, all 4:5 `portrait`) mapped to manifest ids `capabilities-strategy` (hub), `service-influencer-campaigns`, `service-creator-sourcing`, `service-content-production`, `service-paid-social`, `service-ambassadors-affiliates`, `service-events-activations`, `service-process`, `service-measurement`, `service-instagram`, `service-tiktok`, `service-youtube` and `about-editorial`. With the homepage's 6 placeholders there are 19 across built pages. No `<img>`, `<video>`, `<iframe>`, canvas, play control, client logo or fake work is rendered.
+- All 35 non-font slots remain `pending_approval`; `docs/asset-manifest.json` and downloaded media were not modified in Phase 4; `docs/MEDIA-AUDIT.md` regenerated with Phase 4 wording.
+
+### Open issues and decisions carried forward
+- Owner review/sign-off of Phase 4 template copy and layout (D-02, D-09, D-10) and the earlier working defaults (palette, fonts, wordmark/favicon, shell, motion).
+- 35 media/proof slots blocked on approvals and releases; trust modules hidden while empty; service related-work empty states; Insights omitted; About team panel shows pending status only.
+- Unresolved owner decisions (full list with IDs in root `change.md`): role/placement of “101digital”; confirmed services/platforms and launch route set; media source model, releases, permissions and budgets; legal/contact/domain/team/location details; privacy/terms/consent/analytics; form provider, recipient, spam protection and privacy wording; verified work/trust/team data; browser/axe/zoom/device/performance QA scope; ESLint 9 deprecation/upgrade path; deployment plan.
+- Holding-page Playwright assertions expect the Phase 4 holding label and no forms on the 5 remaining holding routes and must be updated deliberately as later pages and forms arrive.
+- No sitemap, robots file, canonicals, Open Graph images, schema or indexing; all responses stay `noindex, nofollow`.
+- ESLint 9.39.5 remains clean for the peer tree but prints a deprecation notice on install.
+
+### Next step (await approval)
+Phase 5 in the owner's phase sequence has not started. Wait for explicit owner approval of Phase 4 and review of `change.md` before beginning it.
+
 ---
 
 ## Later phases
-Not started (Phase 4 onward). Add one entry per approved phase using the same structure and actual evidence only.
+Not started (Phase 5 onward). Add one entry per approved phase using the same structure and actual evidence only.

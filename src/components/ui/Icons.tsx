@@ -58,3 +58,11 @@ export function CloseIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function CheckIcon({ className }: IconProps) {
+  return (
+    <svg {...baseProps} className={className}>
+      <path d="m4 10.5 3.7 3.7L16 5.9" />
+    </svg>
+  );
+}

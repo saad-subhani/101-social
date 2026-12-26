@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { RouteHoldingPage } from "@/components/routes/RouteHoldingPage/RouteHoldingPage";
-import { routePreviews } from "@/config/route-previews";
-
-const preview = routePreviews["/services"];
+import { ServiceHub } from "@/components/routes/ServiceHub/ServiceHub";
+import { serviceHub } from "@/content/services";
 
 export const metadata: Metadata = {
-  title: preview.title,
-  description: preview.summary,
+  title: serviceHub.title,
+  description: `${serviceHub.summary} Draft services hub — pending owner approval.`,
 };
 
 export default function ServicesPage() {
-  return <RouteHoldingPage preview={preview} />;
+  return <ServiceHub />;
 }

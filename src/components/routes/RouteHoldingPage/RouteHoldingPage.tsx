@@ -20,11 +20,8 @@ function getRelatedAction(path: RoutePreview["path"]): RelatedAction {
     case "/contact":
       return { href: "/creators", label: "Creator application" };
     case "/creators":
-      return { href: "/contact", label: "Brand inquiry" };
     case "/press":
       return { href: "/contact", label: "Brand inquiry" };
-    case "/services":
-      return { href: "/work", label: "Explore work" };
     default:
       return { href: "/services", label: "All services" };
   }
@@ -48,7 +45,7 @@ export function RouteHoldingPage({ preview }: RouteHoldingPageProps) {
 
         <header className={styles.header}>
           <div className={styles.statusRow}>
-            <span className={styles.statusBadge}>Holding page · Phase 3</span>
+            <span className={styles.statusBadge}>Holding page · Phase 4</span>
             <span className={styles.family}>{preview.family}</span>
           </div>
           <h1 className={styles.title}>{preview.title}</h1>

@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
-import { RouteHoldingPage } from "@/components/routes/RouteHoldingPage/RouteHoldingPage";
-import { routePreviews } from "@/config/route-previews";
-
-const preview = routePreviews["/about"];
+import { AboutPage } from "@/components/routes/AboutPage/AboutPage";
+import { aboutPage } from "@/content/about";
 
 export const metadata: Metadata = {
-  title: preview.title,
-  description: preview.summary,
+  title: "About",
+  description: `${aboutPage.lead} Draft About page — pending owner approval.`,
 };
 
-export default function AboutPage() {
-  return <RouteHoldingPage preview={preview} />;
+export default function AboutRoutePage() {
+  return <AboutPage />;
 }

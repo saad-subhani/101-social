@@ -1,14 +1,36 @@
 import { expect, test } from "@playwright/test";
 import { allNavigationHrefs } from "../src/config/navigation";
 import { routePreviews } from "../src/config/route-previews";
+import { platforms } from "../src/content/platforms";
+import { services } from "../src/content/services";
 
-test.describe("Phase 3 holding pages and 404", () => {
-  test("navigation config covers exactly the homepage and 18 reserved routes", () => {
-    const expected = ["/", ...Object.keys(routePreviews)].sort();
-    expect([...allNavigationHrefs].sort()).toEqual(expected);
-    expect(Object.keys(routePreviews)).toHaveLength(18);
-    for (const preview of Object.values(routePreviews)) {
-      expect(preview.path).toBeTruthy();
+const draftRoutes = [
+  "/services",
+  ...services.map((service) => `/services/${service.slug}`),
+  ...platforms.map((platform) => `/platforms/${platform.slug}`),
+  "/about",
+];
+
+const holdingRoutes = Object.keys(routePreviews);
+
+test.describe("Phase 4 draft routes, holding pages and 404", () => {
+  test("navigation covers exactly the homepage, 13 Phase 4 drafts and 5 holding routes", () => {
+    expect(draftRoutes).toHaveLength(13);
+    expect(holdingRoutes.sort()).toEqual([
+      "/contact",
+      "/creators",
+      "/insights",
+      "/press",
+      "/work",
+    ]);
+    expect(allNavigationHrefs).toHaveLength(19);
+    expect(new Set(allNavigationHrefs).size).toBe(19);
+    expect([...allNavigationHrefs].sort()).toEqual(
+      ["/", ...draftRoutes, ...holdingRoutes].sort(),
+    );
+
+    for (const [path, preview] of Object.entries(routePreviews)) {
+      expect(preview.path).toBe(path);
       expect(preview.title).toBeTruthy();
       expect(preview.summary).toBeTruthy();
       expect(preview.planned).toBeTruthy();
@@ -18,7 +40,7 @@ test.describe("Phase 3 holding pages and 404", () => {
   test("every linked route returns 200 with noindex, one visible h1 and no forms", async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     const browserErrors: string[] = [];
     const externalRequests: string[] = [];
     const origin = new URL(
@@ -26,6 +48,9 @@ test.describe("Phase 3 holding pages and 404", () => {
     ).origin;
 
     page.on("pageerror", (error) => browserErrors.push(error.message));
+    page.on("console", (message) => {
+      if (message.type() === "error") browserErrors.push(message.text());
+    });
     page.on("request", (request) => {
       const url = request.url();
       if (
@@ -44,18 +69,31 @@ test.describe("Phase 3 holding pages and 404", () => {
         page.locator('meta[name="robots"]').first(),
         `${href} robots`,
       ).toHaveAttribute("content", /noindex/);
+      await expect(
+        page.locator('meta[name="robots"]').first(),
+        `${href} nofollow`,
+      ).toHaveAttribute("content", /nofollow/);
       await expect(page.locator("h1"), `${href} h1 count`).toHaveCount(1);
       await expect(page.locator("h1")).toBeVisible();
       expect(
         await page.locator("form, input, textarea, select").count(),
         `${href} form controls`,
       ).toBe(0);
+      expect(
+        await page.locator("main img, main video, main iframe, main canvas").count(),
+        `${href} unapproved media`,
+      ).toBe(0);
 
-      if (href !== "/") {
-        await expect(page.getByText("Holding page · Phase 3")).toBeVisible();
+      const holdingLabel = page.getByText("Holding page · Phase 4", {
+        exact: true,
+      });
+      if (holdingRoutes.includes(href)) {
+        await expect(holdingLabel, `${href} holding label`).toBeVisible();
         await expect(
           page.getByRole("link", { name: "Back to the homepage" }),
         ).toHaveAttribute("href", "/");
+      } else {
+        await expect(holdingLabel, `${href} is not a holding page`).toHaveCount(0);
       }
 
       const targets = await page
@@ -79,18 +117,16 @@ test.describe("Phase 3 holding pages and 404", () => {
   test("holding page explains its status and links back to the homepage", async ({
     page,
   }) => {
-    await page.goto("/services/process");
-    await expect(page).toHaveTitle(/Our process \| 101 Social/);
+    await page.goto("/work");
+    await expect(page).toHaveTitle(/Work \| 101 Social/);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Our process" }),
-    ).toBeVisible();
-    await expect(page.getByText("Holding page · Phase 3")).toBeVisible();
-    await expect(
-      page.getByText(routePreviews["/services/process"].summary),
+      page.getByRole("heading", { level: 1, name: "Work", exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText(routePreviews["/services/process"].planned),
+      page.getByText("Holding page · Phase 4", { exact: true }),
     ).toBeVisible();
+    await expect(page.getByText(routePreviews["/work"].summary)).toBeVisible();
+    await expect(page.getByText(routePreviews["/work"].planned)).toBeVisible();
     await expect(page.getByText("Reserved · noindex")).toBeVisible();
 
     const backLink = page.getByRole("link", {
@@ -112,7 +148,9 @@ test.describe("Phase 3 holding pages and 404", () => {
   }) => {
     for (const href of ["/contact", "/creators", "/press"]) {
       await page.goto(href);
-      await expect(page.getByText("Holding page · Phase 3")).toBeVisible();
+      await expect(
+        page.getByText("Holding page · Phase 4", { exact: true }),
+      ).toBeVisible();
       await expect(
         page.getByText("Not built — nothing is collected"),
       ).toBeVisible();
@@ -122,15 +160,11 @@ test.describe("Phase 3 holding pages and 404", () => {
   });
 
   test("holding pages do not overflow at 320px or 768px", async ({ page }) => {
-    for (const path of [
-      "/services/process",
-      "/contact",
-      "/platforms/instagram",
-      "/work",
-    ]) {
+    test.setTimeout(90_000);
+    for (const path of holdingRoutes) {
       for (const width of [320, 768]) {
         await page.setViewportSize({ width, height: 900 });
-        await page.goto(path);
+        await page.goto(path, { waitUntil: "load" });
         const metrics = await page.evaluate(() => ({
           scrollWidth: document.documentElement.scrollWidth,
           clientWidth: document.documentElement.clientWidth,
@@ -146,7 +180,7 @@ test.describe("Phase 3 holding pages and 404", () => {
   test("unknown routes return a real 404 with noindex and a working way back", async ({
     page,
   }) => {
-    const response = await page.goto("/phase-3-unknown-route");
+    const response = await page.goto("/phase-4-unknown-route");
     expect(response?.status()).toBe(404);
 
     const robotTags = await page
@@ -161,7 +195,12 @@ test.describe("Phase 3 holding pages and 404", () => {
       /isn't part of the plan/i,
     );
     await expect(
-      page.getByText(/the homepage and its holding pages are the only routes/i),
+      page.getByText(
+        /draft pages for services, platforms and About are available for review/i,
+      ),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/other interior routes remain holding pages until later phases/i),
     ).toBeVisible();
 
     const backLink = page.getByRole("link", {

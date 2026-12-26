@@ -20,7 +20,19 @@ export type ProcessStep = {
   description: string;
 };
 
-export type ServiceGroup = "campaigns" | "creative" | "growth" | "process";
+export type MediaRatio = "portrait" | "landscape" | "wide" | "square";
+
+export type MediaArt = "portrait" | "landscape" | "reel" | "square";
+
+/** Manifest-backed placeholder used while an image slot is pending approval. */
+export type MediaPlaceholder = {
+  slot: string;
+  label: string;
+  ratio: MediaRatio;
+  art: MediaArt;
+};
+
+export type ServiceGroup = "campaigns" | "creative" | "strategy";
 
 export type ServiceSlug =
   | "influencer-campaigns"
@@ -42,12 +54,17 @@ export type Service = {
   summary: string;
   description: string;
   status: ContentStatus;
-  media?: MediaItem;
+  heroMedia: MediaPlaceholder;
+  outcomesTitle?: string;
+  inclusionsTitle?: string;
+  inclusionsLead?: string;
+  processTitle?: string;
+  faqsTitle?: string;
   outcomes: string[];
   inclusions: string[];
   process: ProcessStep[];
   faqs: FaqItem[];
-  relatedWorkSlugs?: string[];
+  relatedWorkSlugs: string[];
 };
 
 export type PlatformCapability = {
@@ -58,12 +75,16 @@ export type PlatformCapability = {
 export type Platform = {
   slug: PlatformSlug;
   name: string;
+  eyebrow: string;
   summary: string;
   description: string;
   status: ContentStatus;
-  media?: MediaItem;
+  heroMedia: MediaPlaceholder;
+  disclaimer: string;
+  formatsTitle: string;
   formats: PlatformCapability[];
   selectionConsiderations: string[];
+  relatedServiceSlugs: ServiceSlug[];
   faqs: FaqItem[];
 };
 

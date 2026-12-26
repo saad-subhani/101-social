@@ -1,0 +1,43 @@
+.strip {
+  border-block-end: 1px solid var(--line);
+  background: var(--white);
+}
+
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.9rem;
+  max-inline-size: var(--container-max);
+  margin-inline: auto;
+  padding: 0.7rem var(--gutter);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.label::before {
+  content: "";
+  flex: none;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.text {
+  max-inline-size: 84ch;
+  color: var(--muted);
+}

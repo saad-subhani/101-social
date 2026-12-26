@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { RouteHoldingPage } from "@/components/routes/RouteHoldingPage/RouteHoldingPage";
-import { routePreviews } from "@/config/route-previews";
+import { ServiceDetail } from "@/components/routes/ServiceDetail/ServiceDetail";
+import { getService } from "@/content/services";
 
-const preview = routePreviews["/services/ambassadors-affiliates"];
+const service = getService("ambassadors-affiliates");
 
 export const metadata: Metadata = {
-  title: preview.title,
-  description: preview.summary,
+  title: service.title,
+  description: `${service.summary} Draft service page — pending owner approval.`,
 };
 
 export default function AmbassadorsAffiliatesPage() {
-  return <RouteHoldingPage preview={preview} />;
+  return <ServiceDetail service={service} />;
 }

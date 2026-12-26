@@ -1,6 +1,6 @@
 # Inquiry workflows
 
-**Phase 3 status (26 December 2026):** no forms or API routes exist. `/contact`, `/creators` and `/press` are `noindex` holding pages that collect nothing and explicitly state that no data is collected; the homepage CTA links to them without implying a live form. The provider, recipient, privacy/consent and routing decisions required before building these flows are listed in root `change.md` (D-06, D-07).
+**Phase 4 status (26 December 2026):** no forms or API routes exist. `/contact`, `/creators` and `/press` remain `noindex` holding pages among the five remaining holding routes and collect nothing, explicitly stating that no data is collected; Phase 4 draft page CTAs and the homepage CTA link to them without implying a live form. The Phase 4 service, platform and About templates contain no fields, uploads or form controls. The provider, recipient, privacy/consent and routing decisions required before building these flows are listed in root `change.md` (D-06, D-07).
 
 Goal: turn brand interest into an actionable brief and provide separate creator and press paths. Use original UI and simpler step counts than reference. Form fields and flows are proposals; confirm recipient, privacy notice, fields, budgets, and allowed markets before going live.
 
