@@ -17,10 +17,18 @@
 
 
 
-#h3 .voices{background:#f4f2ee;color:#0a0a0a}
-#h3 .voices figure{margin:0}
+#h3 .voices{position:relative;isolation:isolate;overflow:hidden;color:white;background:#080e1a}
+#h3 .backstage,#h3 .voices::before{position:absolute;inset:0;pointer-events:none}
+#h3 .backstage{z-index:-2;background:center/cover url(/films/10.jpg);container-type:size}
+#h3 .backstage iframe{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:0;width:max(100cqw,177.78cqh);height:max(56.25cqw,100cqh);opacity:0;transition:opacity 1.2s}
+#h3 .backstage iframe.playing{opacity:1}
+#h3 .voices::before{content:"";z-index:-1;background:linear-gradient(105deg,rgba(3,7,18,.91),rgba(4,12,32,.66) 65%,rgba(0,0,0,.5)),linear-gradient(transparent 60%,#02081380)}
+#h3 .voices [aria-live]{display:grid}
+#h3 .voices figure{margin:0;grid-area:1/1;opacity:1;transform:none;transition:opacity .65s,transform .65s}
+#h3 .voices figure[aria-hidden=true]{opacity:0;transform:translateY(12px);pointer-events:none;user-select:none}
+@media(prefers-reduced-motion:reduce){#h3 .voices figure{transition:none}}
 #h3 .voices blockquote{margin:0 0 36px;max-width:31ch;font-size:clamp(30px,4vw,78px);line-height:1.1}
-#h3 .voices figcaption{color:#153ba9;font-weight:600}
+#h3 .voices figcaption{color:#95eaff;font-weight:600}
 @media(max-width:900px){
   #h3 .feature:not([hidden]){grid-template-columns:1fr;gap:26px}
 
@@ -44,4 +52,14 @@
   #h3 .brand-toggle,#h3 .marks[aria-hidden]{display:none}
   #h3 .brand-track,#h3 .marks{width:100%;flex-wrap:wrap;justify-content:center;row-gap:28px}
   #h3 .marks li{width:min(45vw,230px)}
+}
+#h3 .how .split{opacity:1;transform:none}
+@keyframes step-scroll{from{transform:translateX(0)}to{transform:translateX(var(--travel))}}
+@keyframes page-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@supports (animation-timeline:view()) and (animation-range:contain){
+  #h3 .pbar{animation:page-progress linear both;animation-timeline:scroll(root)}
+  @media(min-width:761px) and (prefers-reduced-motion:no-preference){
+    #h3 .hwrap{view-timeline:--steps block;view-timeline-inset:80px 0}
+    #h3 .htrack{animation:step-scroll linear both;animation-timeline:--steps;animation-range:contain}
+  }
 }

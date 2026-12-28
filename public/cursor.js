@@ -13,11 +13,13 @@
         event.target.closest("dialog, iframe")) return hide();
     x = event.clientX;
     y = event.clientY;
-    dot.classList.toggle("above-link", !!event.target.closest(
-      "a, button, [role=button], .video-icon-color, .bottom-info-video"
-    ));
-    document.documentElement.classList.add("cursor-active");
-    dot.style.visibility = "visible";
+    if (event.type !== "pointermove" || dot.style.visibility !== "visible") {
+      dot.classList.toggle("above-link", !!event.target.closest(
+        "a, button, [role=button], .video-icon-color, .bottom-info-video"
+      ));
+      document.documentElement.classList.add("cursor-active");
+      dot.style.visibility = "visible";
+    }
     if (!frame) frame = requestAnimationFrame(() => {
       dot.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       frame = 0;
