@@ -20,6 +20,7 @@ export type NavigationGroup = {
  */
 export const primaryLinks: NavigationLink[] = [
   { href: "/work", label: "Work" },
+  { href: "/101-influence/", label: "101 Influence" },
   { href: "/about", label: "About" },
   { href: "/insights", label: "Insights" },
 ];

@@ -5,6 +5,7 @@ loading.setAttribute('role', 'status')
 filmDialog.querySelector('button').before(loading)
 const hero = document.querySelector('.hzimg')
 const preview = document.createElement('iframe')
+let heroVisible = false
 const send = (frame, method, value) =>
   frame.contentWindow?.postMessage({method, value}, 'https://player.vimeo.com')
 window.addEventListener('message', event => {
@@ -18,7 +19,7 @@ window.addEventListener('message', event => {
   if (data?.event === 'ready') {
     send(frame, 'addEventListener', 'playing')
     send(frame, 'addEventListener', 'error')
-    send(frame, 'play')
+    send(frame, frame === preview && (!heroVisible || filmDialog.open) ? 'pause' : 'play')
   }
   if (data?.event === 'playing') {
     if (frame === preview) preview.style.opacity = '1'
@@ -33,6 +34,10 @@ if (hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
   preview.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .3s'
   preview.src = document.querySelector('[data-film]').dataset.film + '&background=1&muted=1&autoplay=1&loop=1&autopause=0&playsinline=1'
   hero.append(preview)
+  new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting
+    send(preview, heroVisible && !filmDialog.open ? 'play' : 'pause')
+  }).observe(hero)
   new ResizeObserver(([entry]) => {
     const {width,height} = entry.contentRect
     preview.style.width = Math.max(width,height*16/9) + 'px'
@@ -52,7 +57,7 @@ document.addEventListener('click', event => {
 })
 filmDialog.addEventListener('close', () => {
   filmFrame.removeAttribute('src')
-  send(preview, 'play')
+  if (heroVisible) send(preview, 'play')
 })
 filmDialog.addEventListener('click', event => {
   if (event.target === filmDialog) filmDialog.close()
