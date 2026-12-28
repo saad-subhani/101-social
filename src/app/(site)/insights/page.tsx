@@ -4,8 +4,8 @@ import { insightsPage, insightCategories } from "@/content/insights";
 import { resolveActiveCategory } from "@/lib/category";
 
 export const metadata: Metadata = {
-  title: insightsPage.title,
-  description: `${insightsPage.summary} Draft insights index — pending owner approval.`,
+  title: "Creator and brand insights in London | 101 Social",
+  description: insightsPage.summary,
 };
 
 type InsightsPageProps = {

@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Conv_Gobold Regular";
+  src: url("/wp-content/themes/Hireinfluence/fonts/Gobold/Gobold.woff2") format("woff2");
+  font-display: swap;
+}
+
 .header {
   position: sticky;
   inset-block-start: 0;
@@ -69,9 +75,9 @@
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--ink);
-  font-family: var(--font-body), "Segoe UI", system-ui, sans-serif;
-  font-size: 0.9375rem;
-  font-weight: 600;
+  font-family: "Conv_Gobold Regular", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
   letter-spacing: -0.005em;
   line-height: 1.2;
   text-decoration: none;
@@ -257,13 +263,14 @@
 }
 
 .megaLink {
+  font-family: "Conv_Gobold Regular", sans-serif;
+  font-weight: 400;
   display: flex;
   align-items: center;
   min-block-size: 2.75rem;
   padding-block: 0.3rem;
   color: var(--ink);
   font-size: 0.9rem;
-  font-weight: 500;
   line-height: 1.35;
   text-decoration: none;
   transition: color var(--duration-micro) var(--ease-out);
@@ -442,13 +449,13 @@
 }
 
 .drawerPrimaryLink {
+  font-family: "Conv_Gobold Regular", sans-serif;
+  font-weight: 400;
   display: flex;
   align-items: center;
   min-block-size: 3.15rem;
   color: var(--ink);
-  font-family: var(--font-heading), "Avenir Next", "Segoe UI", system-ui, sans-serif;
   font-size: 1.35rem;
-  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
   text-decoration: none;
@@ -529,6 +536,8 @@
 }
 
 .drawerSubLink {
+  font-family: "Conv_Gobold Regular", sans-serif;
+  font-weight: 400;
   display: flex;
   align-items: center;
   min-block-size: 2.75rem;

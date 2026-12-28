@@ -13,5 +13,10 @@ export default defineConfig([
     "playwright-report/**",
     "test-results/**",
     "blob-report/**",
+    // Locally mirrored third-party runtime assets (served as-is, not authored source).
+    "public/wp-content/**",
+    "public/wp-includes/**",
+    "public/cf-fonts/**",
+    "public/vendor/**",
   ]),
 ]);

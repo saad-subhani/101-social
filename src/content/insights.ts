@@ -1,143 +1,142 @@
 import type { Article } from "@/types/content";
 
 /**
- * Phase 5 draft Insights index and original article content.
- * Everything here is original 101 Social draft copy pending owner approval.
+ * Original 101 Social insights for creators and brand partners.
  *
- * No bylines, publication dates, third-party coverage or external sources are
- * attached until the owner approves them. Entries with status "published" are
- * visible in this noindex review preview; every route stays noindex, nofollow.
+ * Byline and publication-date fields stay unset until real details are
+ * available. Article content is written for 101 Social and is not third-party
+ * coverage.
  */
 
 export const insightsPage = {
-  previewLabel: "Phase 5 · Insights review",
+  previewLabel: "London · Creators + brands",
   previewText:
-    "Draft original articles for owner review. Author names and publication dates stay unset until verified, and every cover slot remains pending approval.",
+    "Practical notes for getting started online, developing your voice and making brand collaborations work well for everyone involved.",
   eyebrow: "Insights",
   title: "Insights",
   summary:
-    "Practical notes on creator partnerships, production and measurement — written for 101 Social, not gathered from anywhere else.",
+    "Practical notes on getting started as a creator and building thoughtful brand partnerships in London and across the UK.",
   description:
-    "Three original draft articles are open for review. They are working perspectives rather than published thought leadership: no bylines, publication dates or borrowed coverage are attached until the owner approves them.",
+    "Guidance for creators finding their voice and brands looking for the people who fit their story.",
   heroNote:
-    "Draft preview — pending owner approval. Every article is original 101 Social copy.",
+    "For new creators, established voices and the businesses ready to work with them.",
   panelLabel: "Reading list",
-  panelTitle: "Original draft articles",
+  panelTitle: "For creators and brands",
   panelText:
-    "Three categories: strategy and briefs, creator partnerships, and measurement.",
-  panelNote: "Author, date and references stay unset until verified.",
-  allEyebrow: "Draft articles",
-  allTitle: "Three drafts, open for review.",
+    "A short reading list for growing your voice and building good-fit partnerships.",
+  panelNote: "Based in London, useful across the UK.",
+  allEyebrow: "Guides for the creator journey",
+  allTitle: "From your first post to your next partnership.",
   filteredEyebrow: "Filtered insights",
   allLead:
-    "Each card carries its category and a plain note about the details that are not verified yet.",
+    "Clear, practical ideas for growing your confidence, community and brand relationships.",
   filteredLead:
-    "Showing the draft article in this category. Choose All to return to every article.",
+    "Showing articles in this category. Choose All to see the complete reading list.",
   filterLabel: "Filter insights by category",
-  metaNote: "Author and date unset until verified",
-  newsEyebrow: "Newsroom",
-  newsTitle: "Agency news lives on its own page.",
+  metaNote: "101 Social · London, UK",
+  newsEyebrow: "News and updates",
+  newsTitle: "From the 101 Social community.",
   newsText:
-    "Announcements appear only when there is something real and approved to share. The news page explains its current status rather than borrowing coverage or inventing milestones.",
-  newsCtaLabel: "Visit news",
+    "We share community updates and partnership news here as it happens. For collaboration ideas or creator questions, get in touch.",
+  newsCtaLabel: "Get in touch",
   empty: {
-    title: "No articles are approved for reading yet.",
-    text: "No original articles are ready to show in this index. Rather than borrow coverage, scrape commentary or publish placeholder filler, this page stays open until original writing is approved.",
-    note: "If no articles are approved at launch, this meaningful empty state will stay in place.",
+    title: "More creator insights are on the way.",
+    text: "We are putting together practical guides for new creators and for brands looking to collaborate. Browse topics again soon or start a conversation with us.",
+    note: "Based in London and welcoming creators from across the UK.",
   },
   filteredEmpty: {
     title: "Nothing in this category yet.",
-    text: "That category has no visible articles in the current index. Choose All to see every draft article.",
-    note: "Categories come only from visible articles, so unpublished drafts never appear as filters.",
+    text: "There are no articles in this topic yet. Choose All to explore the full reading list.",
+    note: "New topics will appear as the creator community grows.",
   },
   detail: {
-    previewLabel: "Phase 5 · Article review",
+    previewLabel: "Creator + brand insights",
     previewText:
-      "Original draft article for owner review. Author, publication date and external references stay unset until verified, and the cover slot remains pending approval.",
+      "Practical ideas for everyday creators and brand teams exploring thoughtful collaborations in London and across the UK.",
     inShortTitle: "In short",
     sectionsLabel: "Article sections",
     draftNote:
-      "Draft preview — pending owner approval. Author, publication date and any external references are added only once verified.",
+      "Made for new and established creators, and the brands who want to work with them.",
     relatedEyebrow: "Keep reading",
-    relatedTitle: "More draft insights",
+    relatedTitle: "More creator and brand ideas",
     relatedLead:
-      "Other original draft articles from the review archive, each labelled with its category.",
+      "Read more practical notes on getting started, finding good-fit partners and learning as you grow.",
     backLabel: "All insights",
     backHref: "/insights",
     closing: {
       eyebrow: "Start a conversation",
-      title: "Have a brief to put to the test?",
-      text: "Tell us what you are launching, who you want to reach and what success would look like. We will help you find a clear place to start.",
+      title: "Have a creator or brand idea?",
+      text: "Tell us who you hope to reach, what kind of content you want to create and where you want to begin. We will help you find a clear first step.",
       primaryHref: "/contact",
-      primaryLabel: "Start a campaign",
-      secondaryHref: "/work",
-      secondaryLabel: "Explore the work",
-      note: "Draft article for owner review. Inquiry pages remain holding pages — no forms or data collection yet.",
+      primaryLabel: "Find creators",
+      secondaryHref: "/creators",
+      secondaryLabel: "Join as a creator",
+      note: "Based in London, open to creators across the UK.",
     },
   },
   closing: {
     eyebrow: "Start a conversation",
-    title: "Have a brief to put to the test?",
-    text: "Tell us what you are launching, who you want to reach and what success would look like. We will help you find a clear place to start.",
+    title: "Have a creator or brand idea?",
+    text: "Tell us who you hope to reach, what kind of content you want to create and where you want to begin. We will help you find a clear first step.",
     primaryHref: "/contact",
-    primaryLabel: "Start a campaign",
-    secondaryHref: "/work",
-    secondaryLabel: "Explore the work",
-    note: "Draft insights index for owner review. Inquiry pages remain holding pages — no forms or data collection yet.",
+    primaryLabel: "Find creators",
+    secondaryHref: "/creators",
+    secondaryLabel: "Join as a creator",
+    note: "Based in London, open to creators across the UK.",
   },
 } as const;
 
 export const articles: Article[] = [
   {
     slug: "briefs-that-leave-room",
-    title: "A creator brief should leave room to be interesting",
-    category: "Strategy & briefs",
+    title: "Starting as a creator: your first posts can be simple",
+    category: "Getting started",
     status: "published",
     summary:
-      "The brief is where a campaign either invites a creator's best instinct or asks them to read a script. Here is what we would keep fixed — and what we would leave open.",
+      "You do not need a perfect niche or expensive gear to start creating. Here are a few ways to begin, learn what feels natural and grow a community at your own pace.",
     keyPoints: [
-      "Fix the objective, audience and non-negotiables; leave the framing to the creator.",
-      "Explain why the product matters before listing what must be said.",
-      "Name the lines that cannot change so everything else can move faster.",
+      "Start with interests you would enjoy talking about anyway.",
+      "Make simple, repeatable posts with the tools you already have.",
+      "Learn from the people who respond, not only your follower count.",
     ],
     cover: {
       slot: "insight-cover · 16:9",
-      label: "Article cover slot — A creator brief should leave room to be interesting",
+      label: "Article cover slot — Starting as a creator",
       ratio: "landscape",
       art: "landscape",
     },
     sections: [
       {
-        heading: "Start with the job, not the script",
+        heading: "Start with what you enjoy",
         paragraphs: [
-          "A brief has one main job: give a creator enough clarity to make a good decision in every moment of the edit. When it starts with a shot-by-shot script, the creator becomes a mouthpiece and the audience can usually tell.",
-          "We would rather describe the job plainly — who this is for, what should be different after someone watches, and what the product genuinely does — then trust the creator to find the most natural way to show it.",
+          "You do not have to name a perfect niche before you share something online. Start with a few things you already enjoy discussing, making or learning about. That gives you a natural place to begin.",
+          "A clear theme can emerge as you post. Cooking, books, beauty, football, local places or everyday routines can all become a starting point when you bring a point of view people can recognise as yours.",
         ],
       },
       {
-        heading: "What stays fixed",
+        heading: "Give your first post one job",
         paragraphs: [
-          "Some things are not creative choices. They are guardrails that protect the audience and the brand, and they should be stated without ambiguity.",
+          "It is easy to freeze when the first post feels like a big announcement. Keep it manageable: answer one question, show a small process or share one thing you wish you had known sooner.",
         ],
         bullets: [
-          "The one action a viewer should understand without being told twice.",
-          "Claims that need factual or legal sign-off before anything is filmed.",
-          "Mandatory disclosures and the approved usage window for paid media.",
-          "Any category, competitor or exclusivity limits that apply.",
+          "Choose one idea you can explain in a few sentences.",
+          "Use your phone and a quiet, comfortable place to record.",
+          "Keep editing simple enough that you can repeat the process.",
+          "Make it clear what someone will learn, feel or see.",
         ],
       },
       {
-        heading: "What the creator should own",
+        heading: "Find a rhythm you can keep",
         paragraphs: [
-          "Opening, pacing, setting and the exact words belong to the person who knows their audience. A brief that leaves those choices open is not vague; it is deliberately locating the decisions where they will be made best.",
-          "If a brand needs a particular line delivered, it helps to explain the reason behind it. Creators can usually make a required phrase feel native when they understand what it is protecting or promising.",
+          "Consistency helps people know what they can come back for, but it should fit around your life. A small routine you can manage is more useful than a demanding schedule you quickly abandon.",
+          "Keep a short list of ideas, try a format more than once and notice which parts you enjoy making. You can adjust the pace as you learn what works for you and the people watching.",
         ],
       },
       {
-        heading: "How to tell whether the brief worked",
+        heading: "Let your community teach you",
         paragraphs: [
-          "Read the first frame and look away. If a viewer could not say who the post is for or what to do next, the brief was not clear enough. If every creator's draft sounds identical, it was probably too tight.",
-          "The aim sits between those failures: several distinct pieces of content that a viewer could still recognise as one campaign.",
+          "Notice the questions people ask, the details they save and the conversations they start. Those responses can help you shape your next post and understand who finds your content useful.",
+          "Growth takes time and no particular result is guaranteed. Keep learning, protect the parts of creating that feel true to you and let your voice develop through practice.",
         ],
       },
     ],

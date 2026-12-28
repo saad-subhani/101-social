@@ -13,6 +13,30 @@ type RevealProps = {
   delay?: number;
 };
 
+const revealCallbacks = new WeakMap<Element, () => void>();
+let revealObserver: IntersectionObserver | null = null;
+
+function getRevealObserver(): IntersectionObserver {
+  if (revealObserver) {
+    return revealObserver;
+  }
+
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) {
+          continue;
+        }
+
+        revealCallbacks.get(entry.target)?.();
+      }
+    },
+    { threshold: 0.15, rootMargin: "0px 0px -6% 0px" },
+  );
+
+  return revealObserver;
+}
+
 /**
  * One-shot entrance reveal. The server renders content fully visible; only
  * after hydration are below-fold blocks briefly marked pending and observed.
@@ -44,25 +68,21 @@ export function Reveal({ children, className, delay = 0 }: RevealProps) {
     }
 
     const frame = window.requestAnimationFrame(() => setState("pending"));
+    const observer = getRevealObserver();
+    const reveal = () => {
+      window.cancelAnimationFrame(frame);
+      setState("visible");
+      observer.unobserve(node);
+      revealCallbacks.delete(node);
+    };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            window.cancelAnimationFrame(frame);
-            setState("visible");
-            observer.disconnect();
-          }
-        }
-      },
-      { threshold: 0.15, rootMargin: "0px 0px -6% 0px" },
-    );
-
+    revealCallbacks.set(node, reveal);
     observer.observe(node);
 
     return () => {
       window.cancelAnimationFrame(frame);
-      observer.disconnect();
+      observer.unobserve(node);
+      revealCallbacks.delete(node);
     };
   }, []);
 

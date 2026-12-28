@@ -1,0 +1,30 @@
+#custom-cursor-circle {
+  position: fixed;
+  inset: 0 auto auto 0;
+  visibility: hidden;
+  width: 15px;
+  height: 15px;
+  margin: -10px;
+  background: white;
+  border-radius: 50%;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 2147483647 !important;
+  transition: width .4s, height .4s;
+  will-change: transform;
+}
+html.cursor-active #custom-cursor-circle {
+  display: block !important;
+  box-shadow: 0 0 0 1px #888;
+}
+#custom-cursor-circle.above-link {
+  width: 35px;
+  height: 35px;
+  margin: -15px;
+}
+html.cursor-active, html.cursor-active body * {
+  cursor: none !important;
+}
+html:not(.cursor-active) body * {
+  cursor: auto !important;
+}

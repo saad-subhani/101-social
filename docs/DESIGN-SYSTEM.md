@@ -1,4 +1,6 @@
-# 101 Social visual direction — Phase 2–5 working defaults, owner sign-off pending
+# 101 Social visual direction — historical, superseded
+
+> **Superseded 28 December 2026:** the owner requested an exact local mirror of `https://hireinfluence.com/` for an authorized hiring demo, explicitly superseding the original-design system below. The mirror uses the reference site’s own captured CSS/fonts/media served locally; this document is retained only as a record of the earlier 101 Social design. See the root [`README.md`](../README.md) and [`change.md`](../change.md).
 
 Build a distinctive editorial agency experience inspired by the premium creator economy: clean layouts, authentic human visuals, expressive large typography and restrained movement. This is an original proposal, not extracted CSS from the reference. Phase 2 implemented the palette and type proposals below as working defaults for the visual style frame; the Phase 3 draft homepage at `/`, the Phase 4 draft service, platform and About templates and the Phase 5 draft Work, Insights and News templates apply them. Sign-off is still pending (see root `change.md`).
 

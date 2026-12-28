@@ -1,12 +1,65 @@
-# Change log and open decisions — 101 Social
+# Change log and open decisions — 101 Social / 101 Social mirror
 
-**Last updated:** 26 December 2026 (end of Phase 5)
+**Last updated:** 28 December 2026 (exact 101 Social hiring-demo mirror implemented)
 
-**Status:** Phase 5 is implemented and awaiting owner review. Phase 6 has not started and must not start until the owner explicitly approves it.
+**Current status:** The project is now an authorized local visual mirror of `https://101social.com/` for the owner's hiring demo, served on `http://localhost:3005`. The owner explicitly superseded the earlier original-design requirements and the “no reference assets/source” constraints for this demo. Phase 5 and the original 101 Social design below are **historical** and remain only as earlier work; the active page surface is the mirror.
 
-This is the running record requested by the owner for issues, open decisions and working defaults. Detailed implementation and verification evidence is in [`docs/PHASE-LOG.md`](docs/PHASE-LOG.md), the backlog is in [`docs/REMAINING_ISSUES.md`](docs/REMAINING_ISSUES.md), and media provenance is in [`docs/MEDIA-AUDIT.md`](docs/MEDIA-AUDIT.md).
+## Exact 101 Social hiring-demo mirror (28 December 2026)
 
-## Phase 5 changes
+### Implemented
+
+- **Proxy + mirror route** — `src/proxy.ts` rewrites `GET`/`HEAD` page requests to `/api/mirror` with the requested path; `src/app/api/mirror/route.ts` serves the captured HTML from `src/mirror-pages/<path>/index.html`, with a local 404 document for uncaptured paths. `next.config.ts` sets `skipTrailingSlashRedirect: true` so both `/services/` and `/services` serve the same snapshot. Direct requests to `/api/mirror?path=...` also work. The route also preserves the live reference's canonical HTTP 301 redirects: `/industries/` → `/work/` and `/author/<name>/page/1/` → `/author/<name>/`.
+- **Captured pages** — **275 local HTML snapshots** under `src/mirror-pages/` (~48 MB), covering the homepage, services, platforms, locations, work/project case studies, About, Contact, Creators, Press, Fresh, Work/Blog/News indexes, all author archives and pages, tag archives, blog pagination, sitemap articles/posts and categories. Verification link audits found and captured every missing live-200 internal page (79, then 13, then 4 additional pages); the `/industries/` snapshot was removed because the live URL redirects.
+- **Local runtime assets** — **2,250 files (~934 MB / 979,338,815 bytes)** under `public/wp-content/`, `public/wp-includes/`, `public/cf-fonts/` and `public/vendor/`, including fonts, CSS, theme/plugin JS, images, project videos and Gravity Forms fonts/flag sprites. Swiper is vendored at `/vendor/swiper-bundle.min.js`. Verification fetched 19 missing files (2 101 Social PDFs plus Gravity Forms/dashicons font and image refs) and localized 2 external editorial images into `public/wp-content/uploads/external/` (REFY founders AVIF; Voice-Swap VST JPEG recovered via the Internet Archive/wsrv.nl). `mirror-manifest.json` now lists all 275 pages and 2,204 referenced assets (2,203 non-empty).
+- **reCAPTCHA mock** — `public/wp-content/plugins/gravityforms/js/recaptcha-local.js` replaces the live Google reCAPTCHA loader in the 8 captured form pages. It implements the explicit-render API Gravity Forms calls, draws the reference's clean 256×60 badge from `public/wp-content/plugins/gravityforms/images/recaptcha-badge.png`, keeps the badge at `right: -186px` collapsed and expands to `right: 0px` on hover, and never issues a token. Result: no Google requests, no reCAPTCHA console errors, and forms cannot submit a token/backend post.
+- **Tracking stripped and local-only behavior** — GTM, Jitsu, Clarity, Google Ads and attribution/click-ID scripts were removed from captured HTML; no tracker snippets or live-origin `101social.com` runtime strings remain. Gravity Forms scripts/assets are localized and form AJAX/actions point to local paths; no form backend exists. The reference cookie-consent UI, custom cursor, Services mega-menu, mobile drawer, work hover previews, showreel modal/video and other reference inline interactions are preserved.
+- **Remaining live third-party embeds** (same as reference) — Google Maps iframes on the Austin, Los Angeles and New York location pages; YouTube iframe on `/services/analytics/`; Instagram `embed.js` on `/blog/top-digital-creators/`. These contact Google/YouTube/Instagram only, never 101 Social. External editorial/profile hyperlinks remain ordinary links.
+- **Tooling and tests** — `tests/clone.spec.ts` now has **9 Playwright tests** (275-route smoke, homepage, key pages, cookie/menu/hover/reel interactions, mobile, canonical redirects, local reCAPTCHA badge, local-only forms, 404 page). `scripts/mirror/capture.mjs` now also rewrites the local reCAPTCHA loader and both localized editorial images; `scripts/mirror/pages.txt` lists all 275 routes. `package.json` name/scripts (`dev` and `start` on port 3005) and ESLint ignores are updated. `README.md` documents the final mirror; legacy `docs/*` files carry superseded banners.
+- **Performance fixes (homepage lag)** — replaced the captured reference's always-on rAF loops, per-frame layout reads and custom wheel smooth-scroll hijack with scroll-driven, cached, change-only updates via `scripts/mirror/optimize.mjs` and `scripts/mirror/perf/h3-{scroll,tick,preview,credit}.js`; `scripts/mirror/capture.mjs` applies the overrides on every capture. Native browser scroll is now used (wheel hijack removed) while preserving hero clip-path/scale, marquee rows, word-by-word fill, sticky card stacking, horizontal pin, rise reveals and hover preview/switching. Marquee skew is applied to a single `.hi-skew` row wrapper instead of 81 transitioning spans (the CSS rewrite is part of `optimize.mjs`), keeping the 8k–12k-px rows on the compositor. `public/wp-content/themes/101 Social/js/custom.js` rAF-coalesces the custom cursor with `translate3d`/`will-change` and only writes the header admin-bar offset on change. Measured at 1440×900 with CDP 4× CPU throttle during a 40-step wheel scroll: average frame time 157.6 ms → 37.1–42.0 ms, p50 133.3 → 33.4 ms, p95 333.4 → 66.7 ms, max 549.9 → 133.4 ms, frames >50 ms 145/168 → 34–45/256–286, frames >100 ms 116 → 2–4; settled idle ~60 fps. Interaction checks passed: cursor, work hover preview, reel modal, marquee/hero/card states, `/about/` Swiper (~60 fps under 4× throttle), mobile `/services/analytics/` and `/services/specialties/`. Settled screenshots match live at 0.000% on 8 of 11 sampled homepage scroll positions; the two hero positions differ only because current live leaves `imgTranslate` at `19% -4%` (its `.hzimg` clip-path serializes as `inset(0%)`) while the captured original's intended settled state is `0% 0%`; footer position differed 0.076% (timing).
+- **Documentation** — root `README.md` and this section record final counts, behavior and verification evidence; historical 101 Social docs remain under `docs/` with superseded banners.
+
+### Verification evidence
+
+Final full verification pass on 28 December 2026:
+
+| Check | Result |
+|---|---|
+| `npm run lint` | Pass (0 errors; mirrored assets ignored) |
+| `npm run typecheck` | Pass |
+| `npm run build` | Pass (Next 16.5.3; 29 routes generated plus `/api/mirror` and proxy) |
+| `npm run test:e2e` | **9/9 Playwright Chromium tests passed** (32.3s originally; 22.2s after performance work) |
+| Static audit (275 pages) | 0 missing HTML-referenced assets (2,215 unique refs), 0 missing CSS refs, 0 external CSS refs, 0 tracker hits, 0 live-origin strings; only 0-byte file (`gravityforms/.../theme-components.min.css`) confirmed 0 bytes on the live reference as well |
+| Route smoke (all 275 routes) | All HTTP 200 with real content; clean and trailing-slash variants match; unknown routes return local 404 |
+| Full browser audit (275 routes, desktop) | 275/275 HTTP 200; 0 failed local requests; 0 routes with multiple H1s; 43 routes have no H1 (matching live reference author/tag/press pages) |
+| Link audit (278 unique internal targets vs live) | 0 local-vs-reference status mismatches; expected non-200s match reference: `/industries/` and `/author/chris-jacks/page/1/` return 301, `/cdn-cgi/l/email-protection` returns 404 on both |
+| Reference parity (275 routes) | All 275 live routes 200; **0 title mismatches**, **0 H1 mismatches** |
+| Visual comparison (20 desktop + 7 mobile routes) | All page heights matched except `/blog/top-digital-creators/` (dynamic Instagram embed). Final top-state diffs: `/creators/` 0.000%, `/press/` 0.000%, `/blog/what-is-user-generated-content/` 0.000%, `/contact/` 2.58% (animated client marquee only); larger diffs on `/instagram-influencer-marketing-agency/` and `/content-creation-agency/` are rotating/auto-scrolling hero media frames |
+| reCAPTCHA pages (8) | Local badge image loads at 256×60; collapsed `-186px` → hover `0px` → collapse `-186px`; 0 reCAPTCHA console errors; 0 external requests |
+| Homepage scroll performance (4× CPU throttle, 1440×900) | Avg frame 157.6 → 37.1–42.0 ms; p50 133.3 → 33.4 ms; p95 333.4 → 66.7 ms; max 549.9 → 133.4 ms; frames >50 ms 145/168 → 34–45/256–286; >100 ms 116 → 2–4; settled idle ~60 fps; 0 page errors |
+| Post-fix interaction checks | Custom cursor covers/resizes; hover preview shows/switches/hides; reel modal opens/plays/closes with Escape; scroll states match reference; `/about/` Swiper autoplay ~60 fps at 4× throttle; mobile analytics/specialties load as on reference; settled live pixel diff 0.000% on 8/11 sampled homepage positions (remaining: 2 live `.hzimg` serialization differences, 1 footer 0.076% timing) |
+
+Known third-party embed notes: `/blog/top-digital-creators/` logs Instagram iframe messages (192 unload permissions-policy messages plus one ErrorUtils message) and has dynamic height; `/services/analytics/` logs `Cannot read properties of null (reading 'click')` from the YouTube embed (same error on the live reference). During the browser audit window, 4 routes requested external hosts (Austin/New York maps, Instagram, YouTube); the Los Angeles map iframe is present statically but did not request during the window.
+
+### Files (mirror phase)
+
+- `src/proxy.ts`, `src/app/api/mirror/route.ts`, `next.config.ts`, `eslint.config.mjs`
+- `src/mirror-pages/` (275 snapshots), `public/wp-content/`, `public/wp-includes/`, `public/cf-fonts/`, `public/vendor/`
+- `public/wp-content/plugins/gravityforms/js/recaptcha-local.js`, `public/wp-content/plugins/gravityforms/images/recaptcha-badge.png`, `public/wp-content/uploads/external/`
+- `tests/clone.spec.ts`, `scripts/mirror/capture.mjs`, `scripts/mirror/optimize.mjs`, `scripts/mirror/perf/h3-{scroll,tick,preview,credit}.js`, `scripts/mirror/pages.txt`, `package.json`, `package-lock.json`
+- `public/wp-content/themes/101 Social/js/custom.js` (cursor/header performance edits)
+- `README.md`, `change.md`, `docs/README.md`, `docs/SYSTEM-PROMPT.md`, `docs/NOTES.md`, `docs/DESIGN-SYSTEM.md`
+- Generated/untracked: `mirror-manifest.json` (275 pages / 2,204 assets), `AGENTS.md` (generated by `next dev`)
+
+### Remaining mirror notes
+
+- The old 101 Social React pages/routes and old docs remain in the repository as unreachable historical work under the proxy.
+- `public/` mirror assets are ~934 MB and are intentionally not committed yet.
+- Forms have no backend and the reCAPTCHA shim issues no token; submissions do not leave the browser.
+- The mirror is for local demo use and is not intended for public deployment or indexing.
+
+---
+
+## Historical Phase 5 changes (superseded by the mirror above)
 
 ### Implemented
 
@@ -61,7 +114,7 @@ Reply against the IDs below (in chat or by editing this file). Working defaults 
 
 | ID | Question | Why it matters / what is blocked | Current default |
 |---|---|---|---|
-| D-01 | What is the exact role, relationship and approved placement of **“101digital”**? Confirm spelling and whether it may appear in public copy, metadata, legal name or not at all. | Currently unused in public copy, metadata, legal text and schema. | Not used anywhere public. |
+| D-01 | What is the exact role, relationship and approved placement of **“101social”**? Confirm spelling and whether it may appear in public copy, metadata, legal name or not at all. | Currently unused in public copy, metadata, legal text and schema. | Not used anywhere public. |
 | D-02 | Which service and platform offerings are actually offered? Confirm, rename or remove each reserved route: influencer campaigns, creator & celebrity partnerships, content production, paid amplification, ambassador & affiliate programs, events & activations, process, reporting & measurement, Instagram, TikTok, YouTube. Also confirm the three homepage pillars, six proposed service cards and proposed platform focus (Instagram, TikTok, YouTube). | Phase 4 draft templates make no confirmed offering claims, but publishing/marketing them requires approval; pages must not imply unoffered services, platform partnerships or certifications. | 13 Phase 4 routes render `noindex` draft templates that label offerings as proposed; 3 inquiry routes remain holding pages; homepage labels its services/platforms as proposed. |
 | D-03 | Media source model: owned/commissioned vs approved licensed stock? Who supplies creator/model releases, client permissions, shoot coverage and budget? Are any reference assets explicitly licensed (only with recorded rightsholder permission)? | Blocks real photography, video, work evidence, press kit and OG artwork (35 pending slots). | 35 slots `pending_approval`; CSS placeholders only (6 homepage, 13 Phase 4, 33 placeholder frames across Phase 5 routes). |
 | D-04 | Final brand identity: approve or replace working palette, Manrope/Inter typography, text wordmark + square signal, provisional favicon and any brand guidelines. | Blocks visual sign-off and public branding; downloaded fonts include license documentation. | Working defaults W-01 to W-03. |

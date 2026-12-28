@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
+import Script from "next/script";
 import "./globals.css";
 
-const manrope = localFont({
-  src: "../../public/media/fonts/manrope.woff2",
+const spaceGrotesk = localFont({
+  src: "../../public/wp-content/themes/Hireinfluence/fonts/SpaceGrotesk/SpaceGrotesk-Bold.woff2",
   variable: "--font-heading",
-  weight: "200 800",
+  weight: "700",
   style: "normal",
   display: "swap",
   fallback: ["Avenir Next", "Segoe UI", "system-ui", "sans-serif"],
@@ -45,8 +46,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${manrope.variable} ${inter.variable}`}>
-      <body>{children}</body>
+    <html lang="en" className={`${spaceGrotesk.variable} ${inter.variable}`}>
+      <head><link rel="stylesheet" href="/cursor.css" /></head>
+      <body>
+        <div id="custom-cursor-circle" aria-hidden="true" />
+        {children}
+        <Script src="/cursor.js" />
+      </body>
     </html>
   );
 }

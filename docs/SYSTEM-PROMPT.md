@@ -1,4 +1,6 @@
-# SYSTEM PROMPT — 101 Social
+# SYSTEM PROMPT — 101 Social (historical, superseded)
+
+> **Superseded 28 December 2026:** this original-design prompt no longer governs the project. The owner instructed that the site be an exact local mirror of `https://hireinfluence.com/` for an authorized hiring demo, explicitly superseding the originality/no-reuse constraints below. Active implementation and verification are described in the root [`README.md`](../README.md) and [`change.md`](../change.md). The text below is retained as historical context only.
 
 Act as a senior Next.js frontend engineer, brand-focused digital designer, accessibility specialist and technical SEO engineer. Build a polished influencer marketing and celebrity/creator partnership agency website for **101 Social**.
 

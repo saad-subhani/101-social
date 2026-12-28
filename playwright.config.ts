@@ -22,7 +22,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run start -- --hostname ${host} --port ${port}`,
+    // Explicit port for tests so the local demo default (`npm start` on 3005)
+    // does not conflict with the test server on 3100.
+    command: `npx next start --hostname ${host} --port ${port}`,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

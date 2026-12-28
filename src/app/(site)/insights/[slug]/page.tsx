@@ -27,7 +27,7 @@ export async function generateMetadata({
 
   return {
     title: article.title,
-    description: `${article.summary} Draft original article — pending owner approval.`,
+    description: article.summary,
   };
 }
 

@@ -1,8 +1,10 @@
-# 101 Social — Next.js website implementation pack
+# 101 Social — original implementation pack (historical, superseded)
 
-- **Brand:** 101 Social
-- **Reference:** https://hireinfluence.com/ (functional/creative reference only; no source, copy, clients or media reused)
-- **Purpose:** Build a premium, original influencer marketing agency website connecting creators and brands, with comparable navigation, portfolio, service discovery and campaign-inquiry functionality.
+> **Superseded 28 December 2026:** the owner replaced the original 101 Social design with an authorized local visual mirror of `https://hireinfluence.com/` for a hiring demo, and explicitly superseded the earlier “no reference source/assets” constraints. This folder is retained as the historical Phase 1–5 record. For current architecture, commands and verification see the root [`README.md`](../README.md) and the mirror section of [`../change.md`](../change.md).
+
+- **Brand:** 101 Social (historical)
+- **Reference:** https://hireinfluence.com/ (originally a functional/creative reference only; later explicitly mirrored for the authorized hiring demo)
+- **Purpose:** Originally to build a premium, original influencer marketing agency website connecting creators and brands; now superseded by the local HireInfluence mirror described in the root README.
 
 ## Start here
 This folder began as the project specification and now also records implementation status, decisions and test evidence. Follow the owner's 10-phase sequence one phase at a time, with explicit approval between phases. The owner's latest instructions take precedence where documents differ. The working change log and open decisions are in [`../change.md`](../change.md).

@@ -12,7 +12,7 @@ export function SiteFooter() {
         <div className={styles.top}>
           <div className={styles.brandColumn}>
             <Link href="/" className={styles.brand} aria-label="101 Social — home">
-              <Wordmark className={styles.wordmark} />
+              <Wordmark light className={styles.wordmark} />
             </Link>
             <p className={styles.statement}>
               Connect with the right creators, build meaningful content and

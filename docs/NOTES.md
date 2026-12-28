@@ -1,4 +1,6 @@
-# Brand override and placeholders
+# Brand override and placeholders (historical, superseded)
+
+> **Superseded 28 December 2026:** the owner replaced this original 101 Social plan with an authorized local visual mirror of `https://hireinfluence.com/` for a hiring demo, explicitly superseding the originality/no-reuse rules recorded below. The notes from 26 December 2026 and earlier are historical only. Current implementation: root [`README.md`](../README.md); decision log: [`change.md`](../change.md).
 
 Last updated: 26 December 2026 (end of Phase 5).
 

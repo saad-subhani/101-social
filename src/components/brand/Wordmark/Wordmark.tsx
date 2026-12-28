@@ -1,18 +1,15 @@
+import Image from "next/image";
 import styles from "./Wordmark.module.css";
 
-type WordmarkProps = {
-  className?: string;
-};
-
-/**
- * Text wordmark with a square citrus signal. The owner-approved logo is still
- * pending, so this stays typographic and original.
- */
-export function Wordmark({ className }: WordmarkProps) {
+export function Wordmark({ className, light = false }: { className?: string; light?: boolean }) {
   return (
-    <span className={[styles.wordmark, className].filter(Boolean).join(" ")}>
-      101 <span className={styles.tail}>Social</span>
-      <span className={styles.signal} aria-hidden="true" />
-    </span>
+    <Image
+      src={light ? "/101-social-white.svg" : "/101-social.svg"}
+      width={142}
+      height={48}
+      className={[styles.wordmark, className].filter(Boolean).join(" ")}
+      alt="101 Social"
+      unoptimized
+    />
   );
 }
