@@ -79,19 +79,24 @@
   function send(frame, method, value) {
     frame.contentWindow.postMessage({method, value}, origin)
   }
-  function loadReel(i) {
-    clearTimeout(filmTimer)
+  function prepareReel(i, autoplay) {
     if (!players[i]) {
       const frame = document.createElement('iframe')
       frame.tabIndex = -1
       frame.title = 'Campaign highlights'
       frame.allow = 'autoplay'
       frame.src = origin + '/video/' + reels[i] +
-        '&background=1&autoplay=0&muted=1&loop=1&playsinline=1&autopause=0&max_quality=540p'
+        '&background=1&autoplay=' + Number(autoplay) +
+        '&muted=1&loop=1&playsinline=1&autopause=0&preload=auto&max_quality=540p'
       players[i] = frame
       backdrop.append(frame)
     }
-    requested = players[i]
+    return players[i]
+  }
+  function loadReel(i) {
+    clearTimeout(filmTimer)
+    requested = prepareReel(i, true)
+    send(requested, 'setMuted', true)
     send(requested, 'play')
     filmTimer = setTimeout(() => loadReel((i + 1) % reels.length), 25000)
   }
@@ -105,9 +110,13 @@
     }
     if (data?.event === 'ready') {
       send(frame, 'addEventListener', 'playing')
+      send(frame, 'addEventListener', 'timeupdate')
+      send(frame, 'setMuted', true)
       send(frame, frame === requested ? 'play' : 'pause')
     }
-    if (data?.event !== 'playing') return
+    const advancing = data?.event === 'timeupdate' && data.data?.seconds > 0
+    if (!advancing && data?.event !== 'playing') return
+    if (advancing && frame.classList.contains('playing')) return
     if (frame !== requested) return send(frame, 'pause')
     const previous = players[currentFilm]
     currentFilm = players.indexOf(frame)
@@ -137,8 +146,14 @@
   voices.querySelector('[aria-label="Next"]').onclick = () => showQuote(current + 1)
   new MutationObserver(syncVoices).observe(dialog, {attributeFilter:['open']})
   document.addEventListener('visibilitychange', syncVoices)
+  const warmup = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || paused || document.hidden) return
+    if (entry.boundingClientRect.top > innerHeight + 360) prepareReel(0, false)
+    warmup.disconnect()
+  }, {rootMargin:'1400px 0px'})
+  warmup.observe(voices)
   new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting
     syncVoices()
-  }, { rootMargin: '120px 0px' }).observe(voices)
+  }, { rootMargin: '360px 0px' }).observe(voices)
 })()
