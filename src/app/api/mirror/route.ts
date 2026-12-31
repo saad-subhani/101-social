@@ -57,7 +57,8 @@ async function readPage(pathname: string): Promise<string | null> {
     return null;
   }
 
-  const clean = decoded.replace(/^\/+|\/+$/g, "");
+  const slug = decoded.replace(/^\/+|\/+$/g, "");
+  const clean = slug === "101-talent" ? "101-influence" : slug;
 
   if (process.env.NODE_ENV === "production") {
     const cached = pageCache.get(clean);
@@ -87,7 +88,9 @@ async function readPageFile(clean: string): Promise<string | null> {
       continue;
     }
     try {
-      return await fs.readFile(resolved, "utf8");
+      const html = await fs.readFile(resolved, "utf8");
+      // Keep the shared navigation consistent across captured pages.
+      return html.replaceAll('href="/101-influence/">101 Influence</a>', 'href="/101-influence/">101 Talent</a>');
     } catch {
       // Try the next candidate.
     }

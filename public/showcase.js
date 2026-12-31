@@ -16,36 +16,49 @@
   }
   const gallery = document.querySelector('#h3 .showcase')
   const dialog = document.querySelector('#film-player')
-  let visible = false
-  let active
-  function updateFilm() {
-    const screen = gallery.querySelector('.feature:not([hidden]) .screen')
-    if (active && (!visible || dialog.open || active.parentNode !== screen)) {
-      active.remove()
-      active = null
-    }
-    if (active || !visible || dialog.open) return
-    const frame = document.createElement('iframe')
-    frame.allow = 'autoplay; fullscreen; picture-in-picture'
-    frame.title = screen.closest('article').querySelector('h3').textContent
-    const autoplay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1
-    frame.src = screen.dataset.player + '&muted=1&loop=1&playsinline=1&autoplay=' + autoplay
-    screen.append(frame)
-    active = frame
-  }
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    updateFilm()
-  }).observe(gallery.querySelector('[aria-live]'))
-  new MutationObserver(updateFilm).observe(dialog, {attributeFilter:['open']})
   const films = gallery.querySelectorAll('.feature')
+  const count = gallery.querySelector('.count')
+  const stage = gallery.querySelector('.stage')
+  const number = value => String(value).padStart(2, '0')
   let index = 0
-  gallery.querySelectorAll('button').forEach((button, i) => {
-    button.onclick = () => {
-      films[index].hidden = true
-      index = (index + (i ? 1 : -1) + films.length) % films.length
-      films[index].hidden = false
-      updateFilm()
+  function changeFilm(direction) {
+    films[index].hidden = true
+    index = (index + direction + films.length) % films.length
+    stage.style.setProperty('--entry', direction * 28 + 'px')
+    films[index].hidden = false
+    count.textContent = number(index + 1) + ' / ' + number(films.length)
+  }
+  gallery.querySelectorAll('.switch button').forEach((button, i) => {
+    button.onclick = () => changeFilm(i ? 1 : -1)
+  })
+  gallery.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+    event.preventDefault()
+    const moveFocus = event.target.closest('.screen')
+    changeFilm(event.key === 'ArrowRight' ? 1 : -1)
+    if (moveFocus) films[index].querySelector('.screen').focus({preventScroll:true})
+  })
+
+  let start, swiped
+  stage.addEventListener('pointerdown', event => {
+    swiped = false
+    start = event.isPrimary && event.button === 0 ? event : null
+  })
+  stage.addEventListener('pointercancel', () => { start = null })
+  stage.addEventListener('pointerup', event => {
+    if (!start || start.pointerId !== event.pointerId) return
+    const dx = event.clientX - start.clientX
+    const dy = event.clientY - start.clientY
+    start = null
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.4) return
+    // A swipe on a film link must not also open its player.
+    swiped = true
+    changeFilm(dx < 0 ? 1 : -1)
+  })
+  stage.addEventListener('click', event => {
+    if (swiped && event.detail) {
+      event.preventDefault()
+      event.stopPropagation()
     }
   })
 

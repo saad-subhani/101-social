@@ -3,14 +3,85 @@ const filmFrame = filmDialog.querySelector('iframe')
 const loading = document.createElement('span')
 loading.setAttribute('role', 'status')
 filmDialog.querySelector('button').before(loading)
-const hero = document.querySelector('.hzimg')
-const preview = document.createElement('iframe')
-let heroVisible = false
+const hero = document.querySelector('.hzimg, #influence [data-preview]')
+const previews = new Map()
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const send = (frame, method, value) =>
   frame.contentWindow?.postMessage({method, value}, 'https://player.vimeo.com')
+
+function shouldPreview(item) {
+  return item.visible && !filmDialog.open && !document.hidden && !reducedMotion.matches
+}
+
+function syncPreview(item) {
+  if (!shouldPreview(item)) {
+    if (item.frame) {
+      item.frame.style.opacity = '0'
+      send(item.frame, 'pause')
+    }
+    return
+  }
+  if (item.frame) {
+    send(item.frame, 'play')
+    return
+  }
+
+  const frame = document.createElement('iframe')
+  item.frame = frame
+  frame.title = item.title
+  frame.tabIndex = -1
+  frame.setAttribute('aria-hidden', 'true')
+  frame.allow = 'autoplay'
+  frame.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .3s;max-width:none;max-height:none'
+  frame.src = item.src + '&background=1&muted=1&autoplay=1&loop=1&autopause=0&playsinline=1'
+  item.host.append(frame)
+  function fitPreview() {
+    const {clientWidth: width, clientHeight: height} = item.host
+    const ratio = item.poster?.naturalHeight ? item.poster.naturalWidth / item.poster.naturalHeight : 16/9
+    frame.style.width = Math.max(width,height*ratio) + 'px'
+    frame.style.height = Math.max(height,width/ratio) + 'px'
+  }
+  item.poster?.addEventListener('load', fitPreview, {once:true})
+  new ResizeObserver(fitPreview).observe(item.host)
+}
+
+function syncPreviews() {
+  previews.forEach(syncPreview)
+}
+document.addEventListener('visibilitychange', syncPreviews)
+reducedMotion.addEventListener('change', syncPreviews)
+
+const visibility = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const item = previews.get(entry.target)
+    item.visible = entry.target === hero ? entry.isIntersecting : entry.intersectionRatio >= .5
+    syncPreview(item)
+  }
+}, {threshold: [0, .5]})
+
+if (hero) {
+  previews.set(hero, {
+    host: hero,
+    title: hero.dataset.preview || 'Fragrance du Bois behind the scenes',
+    src: document.querySelector('[data-film]').dataset.film,
+    poster: hero.dataset.preview ? hero.parentElement.querySelector('img') : null,
+  })
+  visibility.observe(hero)
+}
+document.querySelectorAll('#influence .projects a[data-film], #h3 .showcase .screen[data-film]').forEach(host => {
+  previews.set(host, {
+    host,
+    title: host.getAttribute('aria-label'),
+    src: host.dataset.film,
+    poster: host.querySelector('img'),
+  })
+  visibility.observe(host)
+})
+
 window.addEventListener('message', event => {
-  if (event.origin !== 'https://player.vimeo.com') return
-  const frame = event.source === filmFrame.contentWindow ? filmFrame : preview
+  if (event.origin !== 'https://player.vimeo.com' || !event.source) return
+  const item = Array.from(previews.values()).find(p => p.frame?.contentWindow === event.source)
+  const frame = item?.frame || filmFrame
   if (event.source !== frame.contentWindow) return
   let data = event.data
   if (typeof data === 'string') {
@@ -19,31 +90,20 @@ window.addEventListener('message', event => {
   if (data?.event === 'ready') {
     send(frame, 'addEventListener', 'playing')
     send(frame, 'addEventListener', 'error')
-    send(frame, frame === preview && (!heroVisible || filmDialog.open) ? 'pause' : 'play')
+    if (item) {
+      send(frame, 'addEventListener', 'pause')
+      send(frame, 'addEventListener', 'bufferstart')
+      syncPreview(item)
+    } else send(frame, 'play')
   }
   if (data?.event === 'playing') {
-    if (frame === preview) preview.style.opacity = '1'
-    else loading.textContent = ''
+    if (!item) loading.textContent = ''
+    else if (shouldPreview(item)) frame.style.opacity = '1'
+    else syncPreview(item)
   }
-  if (data?.event === 'error' && frame === filmFrame) loading.textContent = 'Try opening on Vimeo'
+  if (item && ['error', 'pause', 'bufferstart'].includes(data?.event)) frame.style.opacity = '0'
+  if (!item && data?.event === 'error') loading.textContent = 'Try opening on Vimeo'
 })
-if (hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  preview.title = 'Fragrance du Bois behind the scenes'
-  preview.tabIndex = -1
-  preview.allow = 'autoplay'
-  preview.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:0;pointer-events:none;opacity:0;transition:opacity .3s'
-  preview.src = document.querySelector('[data-film]').dataset.film + '&background=1&muted=1&autoplay=1&loop=1&autopause=0&playsinline=1'
-  hero.append(preview)
-  new IntersectionObserver(([entry]) => {
-    heroVisible = entry.isIntersecting
-    send(preview, heroVisible && !filmDialog.open ? 'play' : 'pause')
-  }).observe(hero)
-  new ResizeObserver(([entry]) => {
-    const {width,height} = entry.contentRect
-    preview.style.width = Math.max(width,height*16/9) + 'px'
-    preview.style.height = Math.max(height,width*9/16) + 'px'
-  }).observe(hero)
-}
 document.addEventListener('click', event => {
   const link = event.target.closest('a[data-film]')
   if (!link || event.ctrlKey || event.metaKey || event.shiftKey || !filmDialog.showModal) return
@@ -52,12 +112,12 @@ document.addEventListener('click', event => {
   filmFrame.title = link.getAttribute('aria-label')
   filmDialog.showModal()
   loading.textContent = 'Loading film…'
-  send(preview, 'pause')
+  syncPreviews()
   filmFrame.src = link.dataset.film + '&autoplay=1&playsinline=1'
 })
 filmDialog.addEventListener('close', () => {
   filmFrame.removeAttribute('src')
-  if (heroVisible) send(preview, 'play')
+  syncPreviews()
 })
 filmDialog.addEventListener('click', event => {
   if (event.target === filmDialog) filmDialog.close()
