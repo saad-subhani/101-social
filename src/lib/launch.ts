@@ -1,5 +1,6 @@
 import { services, projects, campaigns, films, type Campaign } from "@/content/launch";
 import { getContactHref, site } from "@/config/site";
+import { portfolio } from "@/content/portfolio";
 import { goals, offers, sampleWeek, symbols, team } from "@/content/offers";
 
 const serviceLink = (s: typeof services[number]) => `<a href="/services/${s.slug}/">${s.name}</a>`;
@@ -59,7 +60,6 @@ const player = `<dialog id="film-player" aria-label="Campaign film">
   <iframe title="Film" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 </dialog><script defer src="/films/player.js"></script>`;
 const row = (label: string, body: string) => `<section class="story"><small>${label}</small><p>${body}</p></section>`;
-const next = (url: string, label: string) => `<a class="follow" href="/${url}/"><small>Up next</small>${label} ↗</a>`;
 
 function icon(name: keyof typeof symbols) {
   return `<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -206,24 +206,18 @@ const playBadge = `<span class="play-badge" aria-hidden="true">
 </span>`;
 
 function workPage() {
-  const feature = films[0];
   const library = films.filter(f => !campaigns.some(c => c.film === f));
   const previews = new Set(["Lamborghini Urus", "Nike", "Samsung", "Heartwood Pub"]);
   return `<div class="work-archive">
     <section class="work-intro">
-      <div class="work-backdrop"${preview(feature.image)}><img src="${feature.image}" fetchpriority="high" alt=""></div>
-      <small>101 Social &nbsp; / &nbsp; Selected work</small>
-      <div class="work-title">
-        <h1>Our <em>work</em></h1>
-        <a class="feature-play" href="${feature.href}" data-film="${feature.player}" aria-label="Play e.l.f. launch film">
-          ${playBadge}<span>Play film</span>
-        </a>
-      </div>
-      <div class="work-lead"><span>${feature.name} &nbsp; / &nbsp; ${feature.caption}</span>
-        <button type="button" class="preview-toggle" hidden>Pause previews</button>
-      </div>
+      <small>101 Social &nbsp; / &nbsp; Selected campaigns</small>
+      <h1>Our <span class="work-fan" aria-hidden="true">${["project-0","10","12"].map(id=>
+        `<span${id==="12"?preview("/films/12.jpg"):""}><img src="/films/${id}.jpg" alt=""></span>`).join("")}</span> <em>work</em></h1>
+      <div class="work-lead"><p>From a sold-out sauce launch to a half-time show at Stevenage FC. See what happened after the first post.</p>
+        <a class="social-pill" href="#case-1">Explore campaigns</a></div>
     </section>
     <nav class="work-jumps" aria-label="Work sections">
+      <button type="button" class="preview-toggle" hidden>Pause previews</button>
       <a href="#case-1">Campaigns <sup>${campaigns.length}</sup> ↓</a>
       <a href="#films">Film library <sup>${library.length}</sup> ↓</a>
     </nav>
@@ -261,11 +255,57 @@ function workPage() {
   </div>`;
 }
 
+function projectPage(project: typeof projects[number]) {
+  const entry = portfolio[project.slug];
+  const service = services.find(s => s.slug === entry.service);
+  const featured = campaigns.flatMap(c => c.study ? [c.study] : []);
+  const order = [...featured, ...projects.filter(p => !featured.includes(p))];
+  const following = order[(order.indexOf(project)+1)%order.length];
+  const cover = entry.cover ? "/films/"+entry.cover+".jpg" : project.image;
+  const detail = entry.detail ? "/films/"+entry.detail+".jpg" : project.image;
+  const stats = [[project.value, project.metric], ...entry.extra];
+  const related = entry.films.map(name => films.find(f => f.name === name)!);
+  const video = entry.reel ? "/films/"+entry.reel+".mp4" : "";
+  return `<article class="portfolio" style="--accent:${entry.accent}">
+    <section class="case-cover">
+      <div class="case-media"${entry.reel ? ` data-reel="${entry.reel}"` : ""}><img src="${cover}" fetchpriority="high" alt=""></div>
+      <div class="case-bar"><a href="/work/">← All work</a><small>${entry.category}</small></div>
+      <div class="case-title"><h1>${project.name}</h1>
+        <div class="case-bar"><a href="#story">Explore the project ↓</a>
+          <button class="case-open" type="button" aria-haspopup="dialog">${video ? playBadge+"Play film" : "View image ↗"}</button>
+        </div>
+      </div>
+    </section>
+    <dialog class="case-viewer" aria-label="${project.name}">
+      <form method="dialog"><button aria-label="Close viewer">×</button></form>
+      ${video ? `<video controls playsinline preload="none" src="${video}"></video>` : `<img src="${cover}" alt="${project.name} campaign">`}
+    </dialog>
+    <section id="story" class="case-story">
+      <div class="case-notes">
+        <small>01 &nbsp; / &nbsp; The brief</small><h2>${entry.headline}</h2><p>${project.brief}</p>
+        <small>02 &nbsp; / &nbsp; The creative</small><p>${project.content}</p>
+        ${service ? `<a class="social-pill" href="/services/${service.slug}/">${service.name}</a>` : ""}
+      </div>
+      <figure><img loading="lazy" src="${detail}" alt="${entry.alt}"></figure>
+    </section>
+    <section class="case-results"><small>03 &nbsp; / &nbsp; Results</small>
+      <dl>${stats.map(([value,metric])=>`<div><dt>${metric}</dt><dd>${value}</dd></div>`).join("")}</dl>
+      <p>${project.result}</p>
+    </section>
+    <section class="case-films"><h2>More from <em>101 Social</em></h2>
+      <div>${related.map(f=>`<a href="${f.href}" data-film="${f.player}" aria-label="Watch ${f.name} · ${f.caption}">
+        ${photo(f.image)}${playBadge}<span>${f.name} &nbsp; / &nbsp; ${f.caption}</span></a>`).join("")}</div>
+    </section>
+    <a class="case-next" href="/work/${following.slug}/"><img src="${following.image}" loading="lazy" alt="">
+      <small>Next project</small><h2>${following.name} ↗</h2></a>
+  </article>`;
+}
+
 export function launchPage(path: string) {
   const service = services.find(s => path === "services/"+s.slug);
   const project = projects.find(p => path === "work/"+p.slug);
   let title, body;
-  let eyebrow = "101 Social &nbsp; / &nbsp; London, UK";
+  const eyebrow = "101 Social &nbsp; / &nbsp; London, UK";
   if (path === "services") {
     title = "Services";
     body = services.map((s,i) => `<a class="offer" href="/services/${s.slug}/">
@@ -279,12 +319,7 @@ export function launchPage(path: string) {
     body = workPage();
   } else if (project) {
     title = project.name;
-    eyebrow = '<a href="/work/">← All work</a>';
-    const studies = campaigns.flatMap(c => c.study ? [c.study] : []);
-    const following = studies[(studies.indexOf(project)+1)%studies.length];
-    body = `<div class="split">${photo(project.image)}<h2><em>${project.value}</em> ${project.metric}</h2></div>
-      ${row("The brief",project.brief)}${row("The content",project.content)}${row("The results",project.result)}
-      ${next("work/"+following.slug,following.name)}`;
+    body = projectPage(project);
   } else if (path === "about") {
     title = "About us";
     body = agencyPage();
@@ -312,9 +347,10 @@ export function launchPage(path: string) {
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${title} | 101 Social</title><link rel="icon" href="/101-icon.svg">${assets}
     ${path==="work" ? '<link rel="stylesheet" href="/work.css"><script defer src="/work.js"></script>' : ""}
+    ${project ? '<link rel="stylesheet" href="/portfolio.css"><script defer src="/portfolio.js"></script>' : ""}
     ${service || path==="services" || path==="about" ? '<link rel="stylesheet" href="/services.css">' : ""}
     <link rel="stylesheet" href="/cursor.css"><script defer src="/cursor.js"></script></head>
-    <body class="social-page"><div id="custom-cursor-circle" aria-hidden="true"></div>${header}<main class="launch">${service || path==="about" || path==="work" ? "" : `<small>${eyebrow}</small><h1>${title}</h1>`}${body}</main>${footer}${player}</body></html>`;
+    <body class="social-page"><div id="custom-cursor-circle" aria-hidden="true"></div>${header}<main class="launch">${service || project || path==="about" || path==="work" ? "" : `<small>${eyebrow}</small><h1>${title}</h1>`}${body}</main>${footer}${player}</body></html>`;
 }
 
 export function adaptMirror(html: string, home: boolean) {

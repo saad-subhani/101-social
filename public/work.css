@@ -1,4 +1,4 @@
-.launch:has(.work-archive){padding-top:0}
+.launch:has(.work-archive){padding-top:clamp(38px,5vw,90px)}
 .work-archive{--pin:104px;--rule:1px solid #fff3}
 body:has(#film-player[open]){overflow:hidden}
 .social-page #film-player{width:min(95vw,148svh);border:1px solid #fff2}
@@ -18,39 +18,35 @@ body:has(#film-player[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){
   #film-player[open]{animation:work-rise .45s var(--ease)}
 }
-.work-intro{
-  position:relative;isolation:isolate;overflow:hidden;margin:0 calc(50% - 50vw);
-  min-height:clamp(470px,calc(91svh - 80px),1020px);display:grid;
-  grid-template-rows:auto 1fr auto;padding:clamp(24px,4svh,58px) max(5vw,calc(50vw - 870px));
-  background:#11111b;color:#fff
+.work-intro small{display:flex;align-items:center;gap:12px}
+.work-intro small:before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.launch .work-intro h1{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:3vw 0 4vw;font-size:min(18vw,348px);letter-spacing:-.085em;line-height:1
 }
-body:has(.work-archive){overflow-x:clip}
-.work-backdrop,.work-backdrop:after{position:absolute;inset:0}
-.work-backdrop{z-index:-1;overflow:hidden}
-.work-backdrop img{display:block;width:100%;height:100%;object-fit:cover}
-.work-backdrop:after{
-  content:"";background:linear-gradient(90deg,#0708159e,transparent 85%),
-    linear-gradient(0deg,#040614e6,transparent 48%,#07071155)
+.work-intro em{padding-right:.07em}
+.work-fan{width:1.08em;height:.82em;position:relative;display:block}
+.work-fan>span{
+  position:absolute;left:18%;width:64%;height:100%;overflow:hidden;border-radius:.045em;
+  box-shadow:0 5px 25px #0006;transform:translateX(var(--x,0%)) rotate(var(--angle,4deg))
 }
-.work-intro small,.work-lead,.work-title,.work-jumps,.work-index small,.work-outcome,
-.work-outcome>div,.work-meta,.library-heading,.film-label{
+.work-fan img{width:100%;height:100%;object-fit:cover;display:block}
+.work-fan>span:first-child{--x:-34%;--angle:-16deg}
+.work-fan>span:nth-child(2){--x:34%;--angle:15deg}
+.work-lead,.work-index small,.work-outcome,.work-outcome>div,.work-lead a,.work-outcome>span,.work-meta{
   display:flex;align-items:center;gap:16px
 }
-.work-title,.work-lead,.work-jumps,.work-index small,.work-outcome,.library-heading,.film-label{justify-content:space-between}
-.work-intro small{color:white;font-size:12px;letter-spacing:.14em}
-.work-intro small:before{content:"";width:9px;height:9px;border-radius:50%;background:#779eff;box-shadow:0 0 18px #467aff}
-.launch .work-intro h1{margin:0;font-size:min(15.5vw,300px);line-height:1;letter-spacing:-.085em}
-.work-intro em{font-weight:400}
-.work-intro a.feature-play,.work-intro a.feature-play:hover{display:grid;justify-items:center;gap:14px;margin-right:6vw;color:white;font-size:15px}
+.work-lead,.work-index small,.work-outcome{justify-content:space-between}
+.work-lead{border-top:var(--rule);padding:26px 0 clamp(44px,6vw,112px)}
+.work-lead p{max-width:47ch;margin:0;font-size:clamp(17px,1.55vw,28px);text-wrap:pretty}
+.work-lead a{white-space:nowrap}
+.work-jumps,.library-heading,.film-label{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .work-archive .play-badge{
   display:grid;place-items:center;width:64px;aspect-ratio:1;flex:none;border:1px solid #ffffffa8;
   border-radius:50%;background:#14162055;color:white;backdrop-filter:blur(14px)
 }
-.feature-play .play-badge{width:clamp(100px,10vw,175px)}
-.feature-play svg{width:32%;height:auto}
 .work-archive a:is(:hover,:focus-visible) .play-badge{background:#205bf5;border-color:#799bff}
-.work-lead{padding-top:22px;border-top:1px solid #ffffff66;font-size:clamp(14px,1.25vw,22px)}
-.work-lead .preview-toggle{color:white;padding:10px 16px;border:1px solid #fff7;border-radius:30px;font-size:14px;background:#10101d55}
+.work-jumps .preview-toggle{color:white;padding:10px 16px;border:1px solid #fff7;border-radius:30px;font-size:14px;background:#10101d55}
 .preview-toggle:before{content:"Ⅱ";margin-right:10px}
 .preview-toggle[data-paused]:before{content:"▶"}
 .work-jumps{padding:26px 0 5vw}
@@ -126,12 +122,11 @@ body:has(.work-archive){overflow-x:clip}
 }
 @media(max-width:700px){
   .work-archive{--pin:94px}
-  .work-intro{min-height:clamp(450px,75svh,720px)}
-  .work-title{flex-direction:column;justify-content:center;gap:36px;padding:38px 0}
-  .launch .work-intro h1{font-size:20vw}
-  .work-intro a.feature-play,.work-intro a.feature-play:hover{margin:0;gap:9px;font-size:14px}
-  .feature-play .play-badge{width:84px}
-  .work-lead .preview-toggle{font-size:12px;white-space:nowrap;padding:10px}
+  .launch .work-intro h1{margin:36px 0}
+  .work-lead{align-items:start;flex-direction:column;padding:20px 0 32px;gap:22px}
+  .work-lead a{font-size:14px}
+  .work-jumps{flex-wrap:wrap}
+  .work-jumps .preview-toggle{font-size:12px;white-space:nowrap;padding:10px}
   .work-jumps{padding:24px 0 44px}
   .work-jumps sup{margin-right:2px}
   .work-more .library-heading h2{font-size:10vw}
@@ -149,12 +144,18 @@ body:has(.work-archive){overflow-x:clip}
   .work-meta span{padding:7px 10px;white-space:nowrap}
   .work-more .shorts{margin-top:32px}
 }
-@keyframes cinema-open{from{clip-path:inset(8% 12% round 32px)}to{clip-path:inset(0 round 0)}}
+@keyframes work-deal{
+  from{opacity:0;transform:translateY(24%) scale(.75) rotate(-6deg)}
+}
 @keyframes work-rise{from{opacity:0;translate:0 30px}}
 @media(prefers-reduced-motion:no-preference){
   html:has(.work-archive){scroll-behavior:smooth}
-  .work-backdrop{animation:cinema-open 1.15s var(--ease) both}
-  .feature-play{animation:work-rise .85s .24s var(--ease) backwards}
+  .work-fan>span{animation:work-deal 1s .25s var(--ease) backwards;transition:translate .6s var(--ease)}
+  .work-fan>span:nth-child(2){animation-delay:.37s}
+  .work-fan>span:nth-child(3){animation-delay:.49s}
+  .work-fan:hover>span:first-child{translate:-12% 0}
+  .work-fan:hover>span:nth-child(2){translate:12% 0}
+  .work-fan:hover>span:last-child{translate:0 -8%}
   .work-archive .play-badge{transition:scale .55s var(--ease),background .45s,border-color .45s}
   .work-archive a:is(:hover,:focus-visible) .play-badge{scale:1.1}
   .work-lead{animation:work-rise .8s .4s var(--ease) backwards}

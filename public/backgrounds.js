@@ -13,7 +13,7 @@
 
   const visible = new Set()
   const players = new Map()
-  const enabled = host => visible.has(host) && !document.hidden && motion.matches
+  const enabled = host => visible.has(host) && !document.hidden && motion.matches && !document.querySelector('dialog[open]')
 
   function create(host) {
     const video = document.createElement('video')
@@ -61,6 +61,7 @@
   document.querySelectorAll('[data-reel]:not([data-reel=""])').forEach(host => observer.observe(host))
   const refresh = () => visible.forEach(sync)
   document.addEventListener('visibilitychange', refresh)
+  document.addEventListener('portfolio-close', refresh)
   motion.addEventListener('change', refresh)
   window.addEventListener('pageshow', refresh)
 })()
