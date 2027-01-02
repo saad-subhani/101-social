@@ -174,8 +174,6 @@
 #influence .feature .play {background: white; color: #111}
 #influence .feature:hover .play {background: #245dff; border-color: #245dff; color: white}
 #influence .portfolio {position: relative; background: #080808}
-#influence .line a {font-size: 15px; font-weight: 600; padding: 6px 0; border-bottom: 1px solid}
-#influence .line a:hover {color: #447aff}
 #influence #creators {background: #f4f2ed; color: #101010}
 #influence .pin {padding: 6vw 5vw}
 #influence .portraits, #influence .projects {display: grid; gap: 1.2vw; margin-top: 3vw}
@@ -197,9 +195,6 @@
 }
 #influence .join svg {position: absolute; z-index: -1; width: 47vw; right: -5vw; top: 50%; translate: 0 -50%; color: #ffffff21}
 #influence .join h2 {font-size: 10vw}
-#influence .join a {display: inline-flex; align-items: center; gap: 1em; font-size: clamp(15px,1.4vw,26px)}
-#influence .join a span {font: 1.3em Arial,sans-serif}
-#influence .join a:hover {color: #cdf4ff}
 #influence .reading {
   position: fixed;
   inset: 0 0 auto;

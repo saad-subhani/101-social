@@ -1,5 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { adaptMirror, launchPage } from "@/lib/launch";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -75,6 +76,8 @@ async function readPage(pathname: string): Promise<string | null> {
 }
 
 async function readPageFile(clean: string): Promise<string | null> {
+  const launch = launchPage(clean);
+  if (launch) return launch;
   const candidates = clean
     ? [
         path.join(PAGE_ROOT, clean, "index.html"),
@@ -90,7 +93,7 @@ async function readPageFile(clean: string): Promise<string | null> {
     try {
       const html = await fs.readFile(resolved, "utf8");
       // Keep the shared navigation consistent across captured pages.
-      return html.replaceAll('href="/101-influence/">101 Influence</a>', 'href="/101-influence/">101 Talent</a>');
+      return adaptMirror(html, clean === "");
     } catch {
       // Try the next candidate.
     }
@@ -134,7 +137,7 @@ export async function GET(request: Request) {
     status: 200,
     headers: {
       "content-type": "text/html; charset=utf-8",
-      "cache-control": "public, max-age=3600, stale-while-revalidate=86400",
+      "cache-control": process.env.NODE_ENV === "development" ? "no-store" : "public, no-cache",
     },
   });
 }

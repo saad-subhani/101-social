@@ -1,0 +1,332 @@
+import { services, projects, campaigns, films, type Campaign } from "@/content/launch";
+import { getContactHref, site } from "@/config/site";
+import { goals, offers, sampleWeek, symbols, team } from "@/content/offers";
+
+const serviceLink = (s: typeof services[number]) => `<a href="/services/${s.slug}/">${s.name}</a>`;
+const email = getContactHref("email");
+const phone = getContactHref("phone");
+const profiles = [
+  ["instagram", "Instagram", "https://instagram.com/101social"],
+  ["linkedin", "LinkedIn", "https://www.linkedin.com/company/101social"],
+] as const;
+
+function socialIcon(network: "instagram" | "linkedin" | "tiktok") {
+  const note = "M14 2h3.5A5.5 5.5 0 0 0 23 7.5V11a9 9 0 0 1-5.5-1.9v7.1a6.8 6.8 0 1 1-7.8-6.7V13a3.3 3.3 0 1 0 4.3 3.2Z";
+  const glyphs = {
+    instagram: `<g stroke="white" stroke-width="2.1" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.6"/></g><circle cx="17.9" cy="6.2" r="1.35"/>`,
+    linkedin: `<circle cx="4.6" cy="4.7" r="2.3"/><path d="M2.6 8.5h4.1V22H2.6zm7 0h3.9v1.85h.06C14.1 9.3 15.5 8.1 17.6 8.1c4.1 0 4.8 2.65 4.8 6.1V22h-4.1v-6.9c0-1.65 0-3.65-2.25-3.65-2.3 0-2.4 1.8-2.4 3.55v7H9.6z"/>`,
+    tiktok: `<path d="${note}" fill="#25F4EE" transform="translate(-1 -1)"/><path d="${note}" fill="#FE2C55" transform="translate(1 1)"/><path d="${note}"/>`,
+  };
+  return `<svg class="brand-icon brand-${network}" aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="white">${glyphs[network]}</svg>`;
+}
+
+const contact = `${email ? `<a href="${email}">${site.email}</a>` : ""}
+  ${phone ? `<a href="${phone}">${site.phone}</a>` : ""}
+  <span class="profile-links">${profiles.map(([network, label, href]) =>
+    `<a href="${href}" aria-label="${label}" target="_blank" rel="noopener noreferrer">${socialIcon(network)}<span>${label}</span></a>`
+  ).join("")}</span>`;
+
+export const header = `<div class="social-bar" role="banner">
+  <a href="/"><img src="/101-social-white.svg" alt="101 Social home"></a>
+  <button type="button" aria-label="Open menu" aria-controls="social-nav" aria-expanded="false" class="social-menu">
+    <span aria-hidden="true"></span>
+  </button>
+  <nav id="social-nav" aria-label="Main">
+    <a href="/work/">Work</a>
+    <div class="social-group"><a href="/services/">Services</a>
+    <button aria-label="Service pages" aria-controls="social-services" aria-expanded="false">＋</button>
+    <div id="social-services">${services.map(serviceLink).join("")}</div></div>
+    <a href="/about/">About</a><a href="/101-influence/">101 Talent</a>
+    <a class="social-pill" href="/contact/"><span>Let's Talk</span></a>
+  </nav>
+</div>`;
+
+export const footer = `<div class="social-end" role="contentinfo">
+  <a class="social-call" href="/contact/">Let's <em>Talk</em> ↗</a>
+  <div><a href="/"><img src="/101-social-white.svg" alt="101 Social home"></a>
+  <a href="/work/">Work</a><a href="/services/">Services</a><a href="/about/">About</a>
+  <a href="/contact/">Contact</a><a href="/privacy-policy/">Privacy Policy</a>
+  <a href="/cookie-policy/">Cookie Policy</a>${contact}</div>
+</div>`;
+const assets = '<link rel="stylesheet" href="/launch.css"><script defer src="/launch.js"></script><script defer src="/backgrounds.js"></script>';
+function preview(url: string) {
+  const film = films.find(f => f.image === url);
+  return film?.player ? ` data-preview-src="${film.player}"` : "";
+}
+const photo = (url: string) => `<div class="frame"${preview(url)}><img src="${url}" alt=""></div>`;
+const player = `<dialog id="film-player" aria-label="Campaign film">
+  <form method="dialog"><a target="_blank" rel="noopener">Open on Vimeo ↗</a><button>Close ×</button></form>
+  <iframe title="Film" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+</dialog><script defer src="/films/player.js"></script>`;
+const row = (label: string, body: string) => `<section class="story"><small>${label}</small><p>${body}</p></section>`;
+const next = (url: string, label: string) => `<a class="follow" href="/${url}/"><small>Up next</small>${label} ↗</a>`;
+
+function icon(name: keyof typeof symbols) {
+  return `<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"><path d="${symbols[name]}"/></svg>`;
+}
+
+function week() {
+  return `<section class="week">
+    <div><small>Sample calendar / Restaurant launch</small><h2>A week on <em>social</em></h2>
+      <div class="days" role="group" aria-label="Posting day">${sampleWeek.map(([day],i)=>
+        `<button aria-pressed="${i===0}" aria-controls="post-preview">${day}</button>`).join("")}</div></div>
+    <div id="post-preview" aria-live="polite">${sampleWeek.map(([,network,format,name,copy],i)=>
+      `<article ${i?"hidden":""}><small>${socialIcon(network)} ${network==="instagram"?"Instagram":"TikTok"} / ${format}</small>
+        <h3>${name}</h3><p>${copy}</p></article>`).join("")}</div>
+  </section>`;
+}
+
+function cardDeck(list: typeof team, heading: string) {
+  return `<section id="offers"><div class="offer-title"><small>01 — 0${list.length}</small><h2>${heading}</h2></div>
+    <div class="deck">${list.map(([symbol,name,copy,items,image],i)=>
+      `<article class="sheet" style="--order:${i}">
+        <div class="sheet-text"><div class="sheet-head">${icon(symbol)}<span>0${i+1} / 0${list.length}</span></div>
+          <h3>${name}</h3><p>${copy}</p><ul>${items.split(" · ").map(item=>`<li>${item}</li>`).join("")}</ul></div>
+        ${photo("/films/"+image+".jpg")}
+      </article>`).join("")}</div>
+  </section>`;
+}
+
+function strategyExample() {
+  return `<section class="week strategy-example">
+    <div><small>Example brief / Local entertainment venue</small>
+      <h2>One venue.<br>Three <em>goals.</em></h2>
+      <p>Choose a goal to see how it changes the creative brief and the results we track.</p>
+      <div class="days" role="group" aria-label="Campaign goal">${goals.map(([label],i)=>
+        `<button aria-pressed="${i===0}" aria-controls="post-preview">${label}</button>`).join("")}</div>
+    </div>
+    <div id="post-preview" aria-live="polite">${goals.map(([,symbol,title,copy,channel,measure],i)=>
+      `<article ${i?"hidden":""}><small>${icon(symbol)} ${channel}</small><h3>${title}</h3>
+      <p>${copy}</p><div class="measure">${icon("growth")} ${measure}</div></article>`).join("")}</div>
+  </section>
+  <a class="result-link" href="/work/boom-battle-bar-stevenage-fc/">
+    ${photo("/films/project-1.jpg")}<div><small>Boom Battle Bar × Stevenage FC</small>
+    <h2>+23.4% <em>bookings</em></h2>
+    <p>Weekend bookings rose across the season after a half-time football challenge brought the venue into the stadium.</p>
+    <span class="social-pill">Read the case study</span></div></a>`;
+}
+
+function serviceCarousel(currentSlug?: string) {
+  const current = services.findIndex(s => s.slug === currentSlug);
+  const cards = current < 0
+    ? services
+    : [...services.slice(current + 1), ...services.slice(0, current)];
+  return `<section class="service-carousel" aria-labelledby="services-title" aria-roledescription="carousel">
+    <div class="carousel-pin">
+    <div class="carousel-heading">
+      <h2 id="services-title">Our <em>services</em></h2>
+      <div class="carousel-buttons">
+        <button type="button" aria-label="Previous service" aria-controls="service-track" disabled>←</button>
+        <button type="button" aria-label="Next service" aria-controls="service-track">→</button>
+      </div>
+    </div>
+    <div id="service-track">${cards.map((s,i) => `
+      <a href="/services/${s.slug}/" class="service-tile">
+        <div class="frame"${preview(s.image)}><img loading="lazy" src="${s.image}" alt="">
+          <span>${icon(offers[s.slug][0][0])}</span>
+          <b aria-hidden="true">0${i+1}</b>
+        </div>
+        <div class="tile-copy">
+          <h3>${s.name}</h3>
+          <svg class="tile-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+            <path d="M5 19 19 5M5 5h14v14"/>
+          </svg>
+          <p>${s.line}</p>
+        </div>
+      </a>`).join("")}</div>
+    </div>
+  </section>`;
+}
+
+function agencyPage() {
+  return `<section class="agency-hero">
+    <small>About us &nbsp; / &nbsp; London, UK</small>
+    <h1>We’re <em>101 Social.</em></h1>
+    <div><p>We’re a London social agency. We plan campaigns, make films and bring creators into the places where people meet your brand.</p>
+    <a class="social-pill" href="#offers">Meet the team</a></div>
+    <div class="agency-strip">${photo("/films/12.jpg")}${photo("/films/10.jpg")}${photo("/films/project-0.jpg")}</div>
+  </section>
+  <section class="agency-story"><small>${icon("star")} Our story</small>
+    <div><h2>From Alayd Agency<br>to <em>101 Social.</em></h2>
+    <p>At Alayd Agency, we filmed the launch of Morley’s and Heinz’s fried chicken sauce. With Boom Battle Bar and Stevenage FC, we turned half-time into a game fans could play.</p>
+    <p>Both ideas started with a community that was already there. That’s where we start today. Our new name puts social at the centre of the work, from the first conversation with a customer to the last cut of a film.</p></div>
+  </section>
+  ${cardDeck(team,"Behind the <em>work</em>")}
+  <section class="agency-results"><small>Selected campaigns</small><h2>Our work in <em>numbers</em></h2>
+    <div>${[projects[0], projects[1], projects[6]].map(p=>`<a href="/work/${p.slug}/">
+      <strong>${p.value}</strong><p>${p.metric}</p><span class="social-pill">${p.name}</span></a>`).join("")}</div>
+  </section>${serviceCarousel()}`;
+}
+
+function servicePage(service: typeof services[number]) {
+  const index = services.indexOf(service);
+  const list = offers[service.slug];
+  const social = service.slug === "social-media-management";
+  const strategy = service.slug === "social-strategy";
+  const words = service.name.split(" ");
+  const last = words.pop();
+  return `<section class="service-hero">
+    <div><small><a href="/services/">← Services</a> &nbsp; / &nbsp; 0${index+1}</small>
+      <h1>${words.join(" ")} <em>${last}</em></h1>
+      <p>${service.description}</p>
+      <div class="hero-links"><a class="social-pill" href="/contact/">Start a project</a>
+      <a class="social-pill" href="#offers">What we offer</a></div></div>
+    <div class="cover">${photo(service.image)}
+      <div class="cover-mark">${icon(list[0][0])}</div>
+      ${social?`<div class="networks">${socialIcon("instagram")} Instagram ${socialIcon("tiktok")} TikTok</div>`:""}
+      ${strategy?`<div class="networks strategy-path">${icon("people")} Audience → ${icon("focus")} Goals → ${icon("growth")} Results</div>`:""}
+    </div>
+  </section>
+  ${cardDeck(list, strategy ? "Your strategy, <em>step by step</em>" : "What we <em>offer</em>")}
+  ${strategy ? strategyExample() : ""}
+  ${social ? week()+`<a class="result-link" href="/work/watchseeker-uk/">
+    ${photo("/films/project-6.png")}<div><small>Organic Instagram growth / WatchSeeker UK</small>
+    <h2>12,200 <em>→</em> 23,900</h2><p>Followers in twelve months</p><span class="social-pill">Read the case study</span></div></a>` : ""}
+  ${serviceCarousel(service.slug)}`;
+}
+
+const number = (n: number) => String(n).padStart(2, "0");
+
+function campaignArt(c: Campaign) {
+  const image = c.study?.image || c.film?.image;
+  if (image) return `<img src="${image}" alt="" loading="lazy" draggable="false">`;
+  return `<div class="campaign-art art-${c.artwork}" aria-hidden="true">
+    ${c.logo ? `<img src="/brands/logo-locks${c.logo}.png" alt="" loading="lazy">` : `<span>${c.name}</span>`}
+  </div>`;
+}
+
+function destination(c: Campaign, index: number) {
+  if (c.film) return `href="${c.film.href}" data-film="${c.film.player}"`;
+  return `href="/work/${c.study ? c.study.slug + "/" : "#case-" + (index+1)}"`;
+}
+
+function workPage() {
+  return `<div class="work-archive">
+    <section class="work-intro">
+      <small>101 Social &nbsp; / &nbsp; Selected campaigns</small>
+      <h1>Our <span class="work-fan" aria-hidden="true">${["project-0","10","12"].map(id=>
+        `<span${id==="12"?preview("/films/12.jpg"):""}><img src="/films/${id}.jpg" alt=""></span>`).join("")}</span> <em>work</em></h1>
+      <div class="work-lead"><p>From a sold-out sauce launch to a half-time show at Stevenage FC. See what happened after the first post.</p>
+        <a class="social-pill" href="#case-1">Explore campaigns</a></div>
+    </section>
+    <div class="work-stage">
+      <nav class="work-index" aria-label="Jump to campaign">
+        <small>Campaigns <span>${campaigns.length}</span></small>
+        ${campaigns.map((p,i)=>`<a href="#case-${i+1}"><span>${number(i+1)}</span>${p.name}</a>`).join("")}
+        <div class="work-progress" aria-hidden="true"></div>
+      </nav>
+      <section class="work-stack" aria-label="Campaigns">
+        ${campaigns.map((p,i)=>`<div class="work-anchor" id="case-${i+1}"></div>
+        <article class="work-scene">
+          <${p.artwork ? "div" : "a "+destination(p,i)} class="work-poster" aria-label="${p.name}">
+            <div class="work-art"${p.film ? preview(p.film.image) : ""}>${campaignArt(p)}</div>
+            <div class="work-meta"><span>${number(i+1)} / ${campaigns.length}</span>${p.category}</div>
+            <div class="work-caption"><h2>${p.name}</h2>
+              ${p.study ? `<div class="work-outcome"><div><strong>${p.study.value}</strong> ${p.study.metric}</div>
+                <span class="social-pill">View case study</span></div>` : ""}
+              ${p.film ? '<div class="work-outcome"><span class="social-pill">Watch film</span></div>' : ""}
+            </div>
+          </${p.artwork ? "div" : "a"}>
+        </article>`).join("")}
+      </section>
+    </div>
+    <section class="work-more">
+      <h2>More <em>films</em></h2>
+      <div class="shorts">${films.filter(f=>!campaigns.some(c=>c.film===f)).map(f=>`<article>
+        <a href="${f.href}" ${f.player ? `data-film="${f.player}"` : 'target="_blank" rel="noopener"'} aria-label="Watch ${f.name} · ${f.caption}">
+          <div class="frame"><img loading="lazy" src="${f.image}" alt=""><span aria-hidden="true">${f.player ? "▶" : "↗"}</span></div>
+          <h3>${f.name}</h3><p>${f.caption}</p></a></article>`).join("")}</div>
+    </section>
+  </div>`;
+}
+
+export function launchPage(path: string) {
+  const service = services.find(s => path === "services/"+s.slug);
+  const project = projects.find(p => path === "work/"+p.slug);
+  let title, body;
+  let eyebrow = "101 Social &nbsp; / &nbsp; London, UK";
+  if (path === "services") {
+    title = "Services";
+    body = services.map((s,i) => `<a class="offer" href="/services/${s.slug}/">
+      <small>${icon(offers[s.slug][0][0])} 0${i+1}</small>${photo(s.image)}<div><h2>${s.name}</h2><p>${s.description}</p>
+      <ul>${offers[s.slug].map(([,name])=>`<li>${name}</li>`).join("")}</ul></div><span>↗</span></a>`).join("");
+  } else if (service) {
+    title = service.name;
+    body = servicePage(service);
+  } else if (path === "work") {
+    title = "Work";
+    body = workPage();
+  } else if (project) {
+    title = project.name;
+    eyebrow = '<a href="/work/">← All work</a>';
+    const studies = campaigns.flatMap(c => c.study ? [c.study] : []);
+    const following = studies[(studies.indexOf(project)+1)%studies.length];
+    body = `<div class="split">${photo(project.image)}<h2><em>${project.value}</em> ${project.metric}</h2></div>
+      ${row("The brief",project.brief)}${row("The content",project.content)}${row("The results",project.result)}
+      ${next("work/"+following.slug,following.name)}`;
+  } else if (path === "about") {
+    title = "About us";
+    body = agencyPage();
+  } else if (path === "contact") {
+    title = "Let's Talk";
+    body = `${email ? "" : '<a class="social-pill" href="https://www.alaydagency.co.uk/contact-us/">Send an enquiry via Alayd</a><h2 class="prepare">Prepare a brief</h2>'}
+      <form class="brief"><label>Your name<input required name="name" autocomplete="name"></label>
+      <label>Email<input required type="email" name="email" autocomplete="email"></label>
+      <label>Tell us about your project<textarea required rows="4" name="project"></textarea></label>
+      <button class="social-pill" type="submit" data-email="${email || ""}">${email ? "Open email draft" : "Copy brief"}</button>
+      <output aria-live="polite"></output>
+      ${email ? "" : '<p>Keep a copy for your first call. Copying your brief doesn’t send it.</p>'}
+      </form><div class="channels">${contact}</div>`;
+  } else if (path === "privacy-policy") {
+    title = "Privacy Policy";
+    body = row("Your brief","The brief builder prepares your details in your browser. Copying a brief does not send it to us. If you send an enquiry, we use your contact details and project information to respond.")+
+      row("Other websites","Our enquiry and social links open other websites. Their policies apply when you visit them. Embedded video players may receive your IP address and browser details.")+
+      row("Your information",'To ask about information you have shared or request a correction or deletion, <a href="/contact/">contact us ↗</a>.');
+  } else if (path === "cookie-policy") {
+    title = "Cookie Policy";
+    body = row("Preferences","Cookies are small files saved by your browser. Our consent banner uses them to remember your choices on pages where the banner appears.")+
+      row("Videos","Embedded players such as Vimeo can set cookies or use local storage for playback preferences and usage information.")+
+      row("Your controls","You can clear site data or block third-party cookies in your browser settings. This can reset saved choices and affect video playback.");
+  } else return null;
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${title} | 101 Social</title><link rel="icon" href="/101-icon.svg">${assets}
+    ${path==="work" ? '<link rel="stylesheet" href="/work.css"><script defer src="/work.js"></script>' : ""}
+    ${service || path==="services" || path==="about" ? '<link rel="stylesheet" href="/services.css">' : ""}
+    <link rel="stylesheet" href="/cursor.css"><script defer src="/cursor.js"></script></head>
+    <body class="social-page"><div id="custom-cursor-circle" aria-hidden="true"></div>${header}<main class="launch">${service || path==="about" || path==="work" ? "" : `<small>${eyebrow}</small><h1>${title}</h1>`}${body}</main>${footer}${player}</body></html>`;
+}
+
+export function adaptMirror(html: string, home: boolean) {
+  const logos = [
+    ["morleys","Morley’s"],["heinz","Heinz"],["boom","Boom Battle Bar"],
+    ["steven","Stevenage FC"],["shazans","Shazan’s"],["olyautos","Oly Autos"],
+    ["taco","Taco Bell"],["ebay","eBay"],["tough-love","Tough Glove"],["tesco","Tesco"],
+  ].map(([id,label]) => `<li><img src="/brands/${["ebay","tesco"].includes(id) ? id+".svg" : "logo-locks"+id+".png"}" alt="${label}"></li>`).join("");
+  const page = html.replace("</head>",assets+"</head>")
+    .replace(/<ul class="marks">[^]*?<\/ul>/,`<ul class="marks">${logos}</ul>`)
+    .replace('<script defer src="/navigation.js"></script>',"")
+    .replace('href="/creators/">Join as a creator','href="/contact/">Join as a creator')
+    .replace(/<header>[^]*?<\/header>/,header)
+    .replace(/<footer>[^]*?<\/footer>/,footer);
+  if (!home) return page;
+  const cards = services.map((s,i)=>`<a class="sc s${i+1} ghost" href="/services/${s.slug}/" style="--gimg:url(${s.image})">
+    <span class="n">(0${i+1})</span><h3>${s.name}</h3><div class="bt"><p class="s">${s.line}</p>
+    <p class="d">${s.description}</p><span class="social-pill">Explore</span></div></a>`).join("");
+  const slides = campaigns.map((p,i)=>`<article class="feature" ${i?"hidden":""}>
+    <a class="screen" ${destination(p,i)} aria-label="View ${p.name}" draggable="false">
+    ${campaignArt(p)}<span class="watch social-pill">${p.film?"Watch film":"View work"}</span></a>
+    <div class="score"><div><span class="cap">${p.category}</span><h3>${p.name}</h3></div>
+    ${p.study ? `<div class="stat"><strong>${p.study.value}</strong><span>${p.study.metric}</span></div>` : ""}</div></article>`).join("");
+  return page.replace(/<div class="stack"><a class="sc [^]*?<\/section>/,`<div class="stack">${cards}</div></div></section>`)
+    .replace(/<article class="feature">[^]*?<\/article>\s*<article[^]*?<\/article>\s*<article[^]*?<\/article>/,slides)
+    .replace("Best <em>results</em>","Our <em>campaigns</em>")
+    .replace('href="/101-influence/">Trusted by','href="/work/">Trusted by')
+    .replace('class="count" aria-hidden="true">01 / 03',`class="count" aria-hidden="true">01 / ${campaigns.length}`)
+    .replace("Previous film","Previous campaign").replace("Next film","Next campaign")
+    .replace('class="lk" href="/creators/">Join us','class="social-pill" href="/101-influence/">101 Talent')
+    .replace('class="reel" target="_blank"', 'class="social-pill" target="_blank"')
+    .replace('<a class="lk cap" href="/services/" style="color:var(--paper)">All services ↗</a>', '')
+    .replace("We help you make your first post, grow an audience and find brands that fit your style.",
+      "We plan social campaigns, make films and connect brands with creators across the UK.");
+}

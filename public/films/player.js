@@ -10,14 +10,22 @@ const send = (frame, method, value) =>
   frame.contentWindow?.postMessage({method, value}, 'https://player.vimeo.com')
 
 function shouldPreview(item) {
-  return item.visible && !filmDialog.open && !document.hidden && !reducedMotion.matches
+  return item.visible && !filmDialog.open && !document.hidden && !reducedMotion.matches &&
+    !navigator.connection?.saveData && !item.host.closest('[data-covered]')
 }
 
 function syncPreview(item) {
+  clearTimeout(item.release)
   if (!shouldPreview(item)) {
     if (item.frame) {
       item.frame.style.opacity = '0'
       send(item.frame, 'pause')
+      // Keep the poster, but release players left behind during long scrolls.
+      item.release = setTimeout(() => {
+        item.resize.disconnect()
+        item.frame.remove()
+        item.frame = null
+      }, 12000)
     }
     return
   }
@@ -38,11 +46,13 @@ function syncPreview(item) {
   function fitPreview() {
     const {clientWidth: width, clientHeight: height} = item.host
     const ratio = item.poster?.naturalHeight ? item.poster.naturalWidth / item.poster.naturalHeight : 16/9
-    frame.style.width = Math.max(width,height*ratio) + 'px'
-    frame.style.height = Math.max(height,width/ratio) + 'px'
+    const portrait = ratio < .8 && width > height
+    frame.style.width = (portrait ? width : Math.max(width,height*ratio)) + 'px'
+    frame.style.height = (portrait ? height : Math.max(height,width/ratio)) + 'px'
   }
-  item.poster?.addEventListener('load', fitPreview, {once:true})
-  new ResizeObserver(fitPreview).observe(item.host)
+  if (item.poster && !item.poster.complete) item.poster.addEventListener('load', fitPreview, {once:true})
+  item.resize = new ResizeObserver(fitPreview)
+  item.resize.observe(item.host)
 }
 
 function syncPreviews() {
@@ -68,14 +78,18 @@ if (hero) {
   })
   visibility.observe(hero)
 }
-document.querySelectorAll('#influence .projects a[data-film], #h3 .showcase .screen[data-film]').forEach(host => {
+document.querySelectorAll('#influence .projects a[data-film], #h3 .showcase .screen[data-film], [data-preview-src]').forEach(host => {
   previews.set(host, {
     host,
-    title: host.getAttribute('aria-label'),
-    src: host.dataset.film,
+    title: host.getAttribute('aria-label') || 'Film preview',
+    src: host.dataset.previewSrc || host.dataset.film,
     poster: host.querySelector('img'),
   })
   visibility.observe(host)
+  const panel = host.closest('.work-scene,.sheet')
+  if (panel) new MutationObserver(() => syncPreview(previews.get(host))).observe(panel, {
+    attributes: true, attributeFilter: ['data-covered']
+  })
 })
 
 window.addEventListener('message', event => {
@@ -106,7 +120,7 @@ window.addEventListener('message', event => {
 })
 document.addEventListener('click', event => {
   const link = event.target.closest('a[data-film]')
-  if (!link || event.ctrlKey || event.metaKey || event.shiftKey || !filmDialog.showModal) return
+  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || !filmDialog.showModal) return
   event.preventDefault()
   filmDialog.querySelector('a').href = link.href
   filmFrame.title = link.getAttribute('aria-label')

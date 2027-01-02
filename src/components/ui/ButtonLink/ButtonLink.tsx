@@ -30,7 +30,7 @@ export function ButtonLink({
   return (
     <Link
       href={href}
-      className={cx(styles.button, styles[variant], className)}
+      className={cx(styles.button, styles[variant], arrow && "social-pill", variant === "outline" && "pill-dark", className)}
       onClick={onClick}
     >
       <span>{children}</span>
