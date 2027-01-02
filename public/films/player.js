@@ -5,12 +5,14 @@ loading.setAttribute('role', 'status')
 filmDialog.querySelector('button').before(loading)
 const hero = document.querySelector('.hzimg, #influence [data-preview]')
 const previews = new Map()
+const previewToggle = document.querySelector('.preview-toggle')
+let previewsPaused = false
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const send = (frame, method, value) =>
   frame.contentWindow?.postMessage({method, value}, 'https://player.vimeo.com')
 
 function shouldPreview(item) {
-  return item.visible && !filmDialog.open && !document.hidden && !reducedMotion.matches &&
+  return item.visible && !previewsPaused && !filmDialog.open && !document.hidden && !reducedMotion.matches &&
     !navigator.connection?.saveData && !item.host.closest('[data-covered]')
 }
 
@@ -56,7 +58,17 @@ function syncPreview(item) {
 }
 
 function syncPreviews() {
+  if (previewToggle) previewToggle.hidden = reducedMotion.matches || !!navigator.connection?.saveData
   previews.forEach(syncPreview)
+}
+if (previewToggle) {
+  previewToggle.addEventListener('click', () => {
+    previewsPaused = !previewsPaused
+    previewToggle.toggleAttribute('data-paused', previewsPaused)
+    previewToggle.textContent = previewsPaused ? 'Resume previews' : 'Pause previews'
+    syncPreviews()
+  })
+  syncPreviews()
 }
 document.addEventListener('visibilitychange', syncPreviews)
 reducedMotion.addEventListener('change', syncPreviews)
@@ -123,7 +135,11 @@ document.addEventListener('click', event => {
   if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || !filmDialog.showModal) return
   event.preventDefault()
   filmDialog.querySelector('a').href = link.href
-  filmFrame.title = link.getAttribute('aria-label')
+  filmFrame.title = link.getAttribute('aria-label') || 'Campaign film'
+  const poster = link.querySelector('img') || link.closest('.work-intro')?.querySelector('img')
+  filmDialog.classList.toggle('portrait-film', !!poster && poster.naturalHeight > poster.naturalWidth)
+  const title = filmDialog.querySelector('.player-title')
+  if (title) title.textContent = filmFrame.title.replace(/^(Play film — |Watch |Play )/, '')
   filmDialog.showModal()
   loading.textContent = 'Loading film…'
   syncPreviews()

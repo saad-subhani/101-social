@@ -55,7 +55,7 @@ function preview(url: string) {
 }
 const photo = (url: string) => `<div class="frame"${preview(url)}><img src="${url}" alt=""></div>`;
 const player = `<dialog id="film-player" aria-label="Campaign film">
-  <form method="dialog"><a target="_blank" rel="noopener">Open on Vimeo ↗</a><button>Close ×</button></form>
+  <form method="dialog"><strong class="player-title"></strong><a target="_blank" rel="noopener">Open on Vimeo ↗</a><button>Close ×</button></form>
   <iframe title="Film" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
 </dialog><script defer src="/films/player.js"></script>`;
 const row = (label: string, body: string) => `<section class="story"><small>${label}</small><p>${body}</p></section>`;
@@ -201,15 +201,32 @@ function destination(c: Campaign, index: number) {
   return `href="/work/${c.study ? c.study.slug + "/" : "#case-" + (index+1)}"`;
 }
 
+const playBadge = `<span class="play-badge" aria-hidden="true">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 4.5a1.5 1.5 0 0 1 2.25-1.3l13 7.5a1.5 1.5 0 0 1 0 2.6l-13 7.5A1.5 1.5 0 0 1 6 19.5z"/></svg>
+</span>`;
+
 function workPage() {
+  const feature = films[0];
+  const library = films.filter(f => !campaigns.some(c => c.film === f));
+  const previews = new Set(["Lamborghini Urus", "Nike", "Samsung", "Heartwood Pub"]);
   return `<div class="work-archive">
     <section class="work-intro">
-      <small>101 Social &nbsp; / &nbsp; Selected campaigns</small>
-      <h1>Our <span class="work-fan" aria-hidden="true">${["project-0","10","12"].map(id=>
-        `<span${id==="12"?preview("/films/12.jpg"):""}><img src="/films/${id}.jpg" alt=""></span>`).join("")}</span> <em>work</em></h1>
-      <div class="work-lead"><p>From a sold-out sauce launch to a half-time show at Stevenage FC. See what happened after the first post.</p>
-        <a class="social-pill" href="#case-1">Explore campaigns</a></div>
+      <div class="work-backdrop"${preview(feature.image)}><img src="${feature.image}" fetchpriority="high" alt=""></div>
+      <small>101 Social &nbsp; / &nbsp; Selected work</small>
+      <div class="work-title">
+        <h1>Our <em>work</em></h1>
+        <a class="feature-play" href="${feature.href}" data-film="${feature.player}" aria-label="Play e.l.f. launch film">
+          ${playBadge}<span>Play film</span>
+        </a>
+      </div>
+      <div class="work-lead"><span>${feature.name} &nbsp; / &nbsp; ${feature.caption}</span>
+        <button type="button" class="preview-toggle" hidden>Pause previews</button>
+      </div>
     </section>
+    <nav class="work-jumps" aria-label="Work sections">
+      <a href="#case-1">Campaigns <sup>${campaigns.length}</sup> ↓</a>
+      <a href="#films">Film library <sup>${library.length}</sup> ↓</a>
+    </nav>
     <div class="work-stage">
       <nav class="work-index" aria-label="Jump to campaign">
         <small>Campaigns <span>${campaigns.length}</span></small>
@@ -219,24 +236,27 @@ function workPage() {
       <section class="work-stack" aria-label="Campaigns">
         ${campaigns.map((p,i)=>`<div class="work-anchor" id="case-${i+1}"></div>
         <article class="work-scene">
-          <${p.artwork ? "div" : "a "+destination(p,i)} class="work-poster" aria-label="${p.name}">
+          <${p.artwork ? "div" : "a "+destination(p,i)} class="work-poster" aria-label="${p.film ? "Play film — " : ""}${p.name}">
             <div class="work-art"${p.film ? preview(p.film.image) : ""}>${campaignArt(p)}</div>
             <div class="work-meta"><span>${number(i+1)} / ${campaigns.length}</span>${p.category}</div>
             <div class="work-caption"><h2>${p.name}</h2>
               ${p.study ? `<div class="work-outcome"><div><strong>${p.study.value}</strong> ${p.study.metric}</div>
                 <span class="social-pill">View case study</span></div>` : ""}
-              ${p.film ? '<div class="work-outcome"><span class="social-pill">Watch film</span></div>' : ""}
+              ${p.film ? `<div class="work-outcome">${playBadge} Play film</div>` : ""}
             </div>
           </${p.artwork ? "div" : "a"}>
         </article>`).join("")}
       </section>
     </div>
-    <section class="work-more">
-      <h2>More <em>films</em></h2>
-      <div class="shorts">${films.filter(f=>!campaigns.some(c=>c.film===f)).map(f=>`<article>
+    <section class="work-more" id="films">
+      <div class="library-heading"><h2>Film <em>library</em></h2><a href="#case-1">Campaigns ↑</a></div>
+      <div class="shorts">${library.map(f=>`<article>
         <a href="${f.href}" ${f.player ? `data-film="${f.player}"` : 'target="_blank" rel="noopener"'} aria-label="Watch ${f.name} · ${f.caption}">
-          <div class="frame"><img loading="lazy" src="${f.image}" alt=""><span aria-hidden="true">${f.player ? "▶" : "↗"}</span></div>
-          <h3>${f.name}</h3><p>${f.caption}</p></a></article>`).join("")}</div>
+          <div class="frame"${previews.has(String(f.name)) ? preview(f.image) : ""}>
+            <img loading="lazy" src="${f.image}" alt="">
+            ${f.player ? playBadge : '<span class="play-badge" aria-hidden="true">↗</span>'}
+          </div>
+          <div class="film-label"><h3>${f.name}</h3><p>${f.caption}</p></div></a></article>`).join("")}</div>
     </section>
   </div>`;
 }
