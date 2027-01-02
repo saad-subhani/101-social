@@ -1,5 +1,6 @@
 import { services, projects, campaigns, films, type Campaign } from "@/content/launch";
 import { getContactHref, site } from "@/config/site";
+import { projectNotes } from "@/content/projectNotes";
 import { portfolio } from "@/content/portfolio";
 import { goals, offers, sampleWeek, symbols, team } from "@/content/offers";
 
@@ -112,19 +113,28 @@ function serviceCarousel(currentSlug?: string) {
   const cards = current < 0
     ? services
     : [...services.slice(current + 1), ...services.slice(0, current)];
+  return carousel("Our <em>services</em>", "service", cards.map(s => ({
+    href: "/services/"+s.slug+"/", name: s.name, line: String(s.line), image: s.image,
+    badge: icon(offers[s.slug][0][0]),
+  })));
+}
+
+function carousel(title: string, noun: string, cards: {
+  href: string; name: string; line: string; image: string; badge?: string;
+}[]) {
   return `<section class="service-carousel" aria-labelledby="services-title" aria-roledescription="carousel">
     <div class="carousel-pin">
     <div class="carousel-heading">
-      <h2 id="services-title">Our <em>services</em></h2>
+      <h2 id="services-title">${title}</h2>
       <div class="carousel-buttons">
-        <button type="button" aria-label="Previous service" aria-controls="service-track" disabled>←</button>
-        <button type="button" aria-label="Next service" aria-controls="service-track">→</button>
+        <button type="button" aria-label="Previous ${noun}" aria-controls="service-track" disabled>←</button>
+        <button type="button" aria-label="Next ${noun}" aria-controls="service-track">→</button>
       </div>
     </div>
     <div id="service-track">${cards.map((s,i) => `
-      <a href="/services/${s.slug}/" class="service-tile">
+      <a href="${s.href}" class="service-tile">
         <div class="frame"${preview(s.image)}><img loading="lazy" src="${s.image}" alt="">
-          <span>${icon(offers[s.slug][0][0])}</span>
+          ${s.badge ? `<span>${s.badge}</span>` : ""}
           <b aria-hidden="true">0${i+1}</b>
         </div>
         <div class="tile-copy">
@@ -260,9 +270,25 @@ function workPage() {
   </div>`;
 }
 
+function moreWork(url: string) {
+  const index = workItems.findIndex(item => workUrl(item) === url);
+  const ordered = [...workItems.slice(index+1), ...workItems.slice(0, Math.max(0,index))];
+  const cards = ordered.flatMap(item => {
+    const image = item.study?.image || item.film?.image;
+    if (!image || image === "/films/5.jpg") return [];
+    return [{href: workUrl(item), name: item.name, line: item.category, image}];
+  });
+  return carousel("View more <em>work</em>", "project", cards.slice(0, 7));
+}
+
+function playButton(source: string) {
+  return `<button class="case-open" type="button" data-inline-film="${source}">${playBadge} Play film</button>`;
+}
+
 function showcasePage(item: Campaign) {
   const film = item.film;
-  const following = workItems[(workItems.indexOf(item)+1) % workItems.length];
+  const key = item.name === "Northern Monk" ? String(film?.caption) : item.name;
+  const [headline, brief, direction] = projectNotes[key] ?? [item.name, item.category, "Project details coming soon."];
   const back = library.includes(item) ? "/work/#films" : "/work/#case-"+(campaigns.indexOf(item)+1);
   return `<article class="portfolio" style="--accent:#acccff">
     <section class="case-cover">
@@ -270,29 +296,32 @@ function showcasePage(item: Campaign) {
       <div class="case-bar"><a href="${back}">← All work</a><small>${item.category}</small></div>
       <div class="case-title"><h1>${item.name}</h1>
         <div class="case-bar">
-          ${film?.player ? `<a class="case-open" href="${film.href}" data-film="${film.player}" aria-label="Play film — ${item.name}">${playBadge} Play film</a>` :
-            film ? `<a class="social-pill" href="${film.href}" target="_blank" rel="noopener">Watch on Frame.io</a>` :
-            '<a class="social-pill" href="/contact/">Start a project</a>'}
-          <a href="${workUrl(following)}">Next project →</a>
+          <a href="#story">Explore the project ↓</a>
+          ${film?.player ? playButton(film.player) : '<a class="social-pill" href="/contact/">Start a project</a>'}
         </div>
       </div>
     </section>
-    <a class="case-next" href="${workUrl(following)}">
-      ${campaignArt(following)}<small>Next project</small><h2>${following.name} ↗</h2>
-    </a>
-  </article>`;
+    <section id="story" class="case-story">
+      <div class="case-notes">
+        <small>01 &nbsp; / &nbsp; Sample brief</small><h2>${headline}</h2><p>${brief}</p>
+        <small>02 &nbsp; / &nbsp; Creative direction</small><p>${direction}</p>
+      </div>
+      <figure class="case-media-detail">${campaignArt(item)}</figure>
+    </section>
+    <section class="case-results"><small>03 &nbsp; / &nbsp; Proposed deliverables</small>
+      <dl><div><dt>Campaign film</dt><dd>01</dd></div><div><dt>Vertical edits</dt><dd>03</dd></div><div><dt>Social stills</dt><dd>06</dd></div></dl>
+      <p>Lead with a 30-second film for ${item.name}. Give each vertical edit a different opening shot and use the stills for a swipe-through post.</p>
+    </section>
+  </article>${moreWork(workUrl(item))}`;
 }
+
 
 function projectPage(project: typeof projects[number]) {
   const entry = portfolio[project.slug];
   const service = services.find(s => s.slug === entry.service);
-  const featured = campaigns.flatMap(c => c.study ? [c.study] : []);
-  const order = [...featured, ...projects.filter(p => !featured.includes(p))];
-  const following = order[(order.indexOf(project)+1)%order.length];
   const cover = entry.cover ? "/films/"+entry.cover+".jpg" : project.image;
   const detail = entry.detail ? "/films/"+entry.detail+".jpg" : project.image;
   const stats = [[project.value, project.metric], ...entry.extra];
-  const related = entry.films.map(name => films.find(f => f.name === name)!);
   const video = entry.reel ? "/films/"+entry.reel+".mp4" : "";
   return `<article class="portfolio" style="--accent:${entry.accent}">
     <section class="case-cover">
@@ -300,14 +329,14 @@ function projectPage(project: typeof projects[number]) {
       <div class="case-bar"><a href="/work/">← All work</a><small>${entry.category}</small></div>
       <div class="case-title"><h1>${project.name}</h1>
         <div class="case-bar"><a href="#story">Explore the project ↓</a>
-          <button class="case-open" type="button" aria-haspopup="dialog">${video ? playBadge+"Play film" : "View image ↗"}</button>
+          ${video ? playButton(video) : '<button class="case-open" type="button" aria-haspopup="dialog">View image ↗</button>'}
         </div>
       </div>
     </section>
-    <dialog class="case-viewer" aria-label="${project.name}">
+    ${video ? "" : `<dialog class="case-viewer" aria-label="${project.name}">
       <form method="dialog"><button aria-label="Close viewer">×</button></form>
-      ${video ? `<video controls playsinline preload="none" src="${video}"></video>` : `<img src="${cover}" alt="${project.name} campaign">`}
-    </dialog>
+      <img src="${cover}" alt="${project.name} campaign">
+    </dialog>`}
     <section id="story" class="case-story">
       <div class="case-notes">
         <small>01 &nbsp; / &nbsp; The brief</small><h2>${entry.headline}</h2><p>${project.brief}</p>
@@ -320,13 +349,7 @@ function projectPage(project: typeof projects[number]) {
       <dl>${stats.map(([value,metric])=>`<div><dt>${metric}</dt><dd>${value}</dd></div>`).join("")}</dl>
       <p>${project.result}</p>
     </section>
-    <section class="case-films"><h2>More from <em>101 Social</em></h2>
-      <div>${related.map(f=>`<a href="${f.href}" data-film="${f.player}" aria-label="Watch ${f.name} · ${f.caption}">
-        ${photo(f.image)}${playBadge}<span>${f.name} &nbsp; / &nbsp; ${f.caption}</span></a>`).join("")}</div>
-    </section>
-    <a class="case-next" href="/work/${following.slug}/"><img src="${following.image}" loading="lazy" alt="">
-      <small>Next project</small><h2>${following.name} ↗</h2></a>
-  </article>`;
+  </article>${moreWork("/work/"+project.slug+"/")}`;
 }
 
 export function launchPage(path: string) {
@@ -380,8 +403,8 @@ export function launchPage(path: string) {
     <title>${title} | 101 Social</title><link rel="icon" href="/101-icon.svg">${assets}
     ${path==="work" ? '<link rel="stylesheet" href="/work.css"><script defer src="/work.js"></script>' : ""}
     ${project || item ? '<link rel="stylesheet" href="/portfolio.css">' : ""}
-    ${project ? '<script defer src="/portfolio.js"></script>' : ""}
-    ${service || path==="services" || path==="about" ? '<link rel="stylesheet" href="/services.css">' : ""}
+    ${project || item ? '<script defer src="/portfolio.js"></script>' : ""}
+    ${project || item || service || path==="services" || path==="about" ? '<link rel="stylesheet" href="/services.css">' : ""}
     <link rel="stylesheet" href="/cursor.css"><script defer src="/cursor.js"></script></head>
     <body class="social-page"><div id="custom-cursor-circle" aria-hidden="true"></div>${header}<main class="launch">${service || project || item || path==="about" || path==="work" ? "" : `<small>${eyebrow}</small><h1>${title}</h1>`}${body}</main>${footer}${player}</body></html>`;
 }

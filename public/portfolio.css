@@ -16,17 +16,14 @@ body:has(dialog[open]){overflow:hidden}
 .case-media:has(img[src="/films/5.jpg"]){background:linear-gradient(115deg,#201823,#562045 52%,#12121e)}
 .case-media img[src="/films/5.jpg"]{opacity:0}
 .case-media:has(img[src="/films/5.jpg"]):before{content:"Lost Keys";position:absolute;inset:0;display:grid;place-items:center;font:italic 12vw Georgia,serif}
-.case-cover+.case-next{margin-top:var(--space)}
-.case-next .campaign-art{z-index:-1;filter:brightness(.38)}
-.case-next .campaign-art img{filter:none;mix-blend-mode:screen;z-index:0}
-.case-media img,.case-story img,.case-next img{display:block;width:100%;height:100%;object-fit:cover}
+.case-media img,.case-story img{display:block;width:100%;height:100%;object-fit:cover}
 .case-media img{object-position:50% 42%}
 .case-media[data-reel] img,.case-media[data-reel] video{object-fit:contain;background:#000}
 .case-media:after{
   content:"";background:linear-gradient(180deg,#08091099,transparent 28%,#05051222 44%,#06060cf5),
     linear-gradient(60deg,#03030d70,transparent 60%)
 }
-.case-bar,.case-open,.case-films>div{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.case-bar,.case-open{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .case-bar small{color:white;text-align:right}
 .case-bar a{font-size:clamp(14px,1.2vw,20px)}
 .portfolio .case-bar a:hover{color:var(--accent)}
@@ -40,7 +37,7 @@ body:has(dialog[open]){overflow:hidden}
 .case-open:has(.play-badge){padding:5px 19px 5px 5px}
 .case-open .play-badge{width:38px;background:white;color:#0b0c11}
 .case-open svg{width:16px}
-.portfolio .case-open:hover,.case-films a:is(:hover,:focus-visible) .play-badge{background:var(--accent);color:#111}
+.portfolio .case-open:hover{background:var(--accent);color:#111}
 .case-viewer{background:transparent;border:none;padding:0;max-width:96vw;max-height:94dvh}
 .case-viewer::backdrop{background:#030307f2;backdrop-filter:blur(16px)}
 .case-viewer :is(img,video){display:block;max-width:94vw;max-height:90dvh;object-fit:contain}
@@ -58,31 +55,27 @@ body:has(dialog[open]){overflow:hidden}
 .case-results dd{font:400 clamp(58px,8vw,154px)/1 SocialDisplay,sans-serif;letter-spacing:-.075em;color:var(--accent);margin:0}
 .case-results dl div:only-child dd{font-size:clamp(84px,14vw,248px)}
 .case-results dt{font-size:clamp(16px,1.4vw,24px)}
-.case-films{margin:var(--space) 0}
-.case-films>div{margin-top:4vw;align-items:stretch}
-.case-films a{flex:1;position:relative;isolation:isolate;display:flex;align-items:end;overflow:hidden;border-radius:18px;
-  padding:clamp(20px,2vw,40px);min-height:clamp(340px,36vw,690px);font:400 clamp(18px,1.7vw,34px)/1.1 SocialDisplay,sans-serif}
-.case-films a:hover{color:white}
-.case-films .frame,.case-films .frame:after{position:absolute;inset:0;aspect-ratio:auto;z-index:-1}
-.case-films .frame:after{content:"";z-index:1;background:linear-gradient(0deg,#040514e6,transparent 50%)}
-.case-films .play-badge{position:absolute;inset:50% auto auto 50%;translate:-50% -50%}
-.case-next{display:block;position:relative;isolation:isolate;overflow:hidden;padding:clamp(30px,5vw,90px);border-radius:18px}
-.case-next img{position:absolute;inset:0;z-index:-1;filter:brightness(.38)}
-.portfolio .case-next h2{margin-top:6vw;max-width:17ch}
-.portfolio .case-next:hover{color:var(--accent)}
+.case-media-detail{position:relative;isolation:isolate}
+.case-story .campaign-art img{mix-blend-mode:screen;object-fit:cover}
+.case-media-detail:has(img[src="/films/5.jpg"]){background:linear-gradient(135deg,#171322,#73264d);display:grid;place-items:center}
+.case-media-detail img[src="/films/5.jpg"]{display:none}
+.case-media-detail:has(img[src="/films/5.jpg"]):before{content:"Lost Keys";font:italic 8vw Georgia,serif}
+.case-cover[data-covered]>:not(.case-player){visibility:hidden}
+.case-player{position:absolute;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);background:black}
+.case-player button{justify-self:start;margin:12px 5vw;padding:10px 18px;border:1px solid #ffffff60;border-radius:40px;background:#18191d;color:white;font-size:14px}
+.case-player :is(iframe,video){border:none;width:100%;height:100%;object-fit:contain}
+.portfolio+.service-carousel{margin-top:clamp(48px,6vw,108px)}
 @keyframes case-lift{from{opacity:0;translate:0 36px}}
 @keyframes case-shift{from{transform:scale(1.1) translateY(-4%)}to{transform:scale(1.1) translateY(4%)}}
 @media(prefers-reduced-motion:no-preference){
   html:has(.portfolio){scroll-behavior:smooth}
-  .case-cover>.case-bar,.case-title .case-bar,.case-viewer[open]{animation:case-lift .7s var(--ease) backwards}
+  .case-cover>.case-bar,.case-title .case-bar,.case-player,.case-viewer[open]{animation:case-lift .7s var(--ease) backwards}
   .case-title .case-bar{animation-delay:.2s}
   .case-open,.portfolio .play-badge{transition:background .4s,color .4s,scale .5s var(--ease)}
-  .case-films a:hover .play-badge{scale:1.12}
   .portfolio .entered{animation:case-lift .8s var(--ease) backwards}
   .case-results.entered dl div{animation:case-lift .85s var(--ease) backwards}
   .case-results.entered dl div:nth-child(2){animation-delay:.12s}
   .case-results.entered dl div:nth-child(3){animation-delay:.24s}
-  .case-next img{transition:scale .85s var(--ease)}
   @supports(animation-timeline:view()){
     .case-media img,.case-story img{animation:case-shift linear both;animation-timeline:view()}
   }
@@ -96,11 +89,9 @@ body:has(dialog[open]){overflow:hidden}
   .case-bar{gap:12px}
   .case-bar a,.portfolio .case-open{font-size:13px}
   .case-story{grid-template-columns:1fr;gap:40px}
-  .case-story figure{height:auto;max-height:75svh}
+  .case-story figure{height:auto;min-height:60vw;max-height:75svh}
   .case-story img{max-height:75svh}
   .case-notes small:not(:first-child){margin-top:44px}
-  .case-films>div{flex-direction:column;margin-top:30px}
-  .case-films a{min-height:clamp(290px,74vw,460px)}
   .case-results dl{margin:32px 0}
   .case-results dd{font-size:13vw}
 }

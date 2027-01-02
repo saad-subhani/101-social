@@ -13,7 +13,7 @@
 
   const visible = new Set()
   const players = new Map()
-  const enabled = host => visible.has(host) && !document.hidden && motion.matches && !document.querySelector('dialog[open]')
+  const enabled = host => visible.has(host) && !host.closest('[data-covered]') && !document.hidden && motion.matches && !document.querySelector('dialog[open]')
 
   function create(host) {
     const video = document.createElement('video')

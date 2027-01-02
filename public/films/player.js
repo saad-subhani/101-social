@@ -98,7 +98,7 @@ document.querySelectorAll('#influence .projects a[data-film], #h3 .showcase .scr
     poster: host.querySelector('img'),
   })
   visibility.observe(host)
-  const panel = host.closest('.work-scene,.sheet')
+  const panel = host.closest('.work-scene,.sheet,.case-cover')
   if (panel) new MutationObserver(() => syncPreview(previews.get(host))).observe(panel, {
     attributes: true, attributeFilter: ['data-covered']
   })
