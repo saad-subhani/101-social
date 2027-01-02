@@ -196,9 +196,16 @@ function campaignArt(c: Campaign) {
   </div>`;
 }
 
-function destination(c: Campaign, index: number) {
-  if (c.film) return `href="${c.film.href}" data-film="${c.film.player}"`;
-  return `href="/work/${c.study ? c.study.slug + "/" : "#case-" + (index+1)}"`;
+const library: Campaign[] = films.filter(f => !campaigns.some(c => c.film === f))
+  .map(film => ({name: String(film.name), category: String(film.caption), film}));
+const workItems = [...campaigns, ...library];
+
+function workUrl(item: Campaign) {
+  if (item.study) return `/work/${item.study.slug}/`;
+  // Include the film title so the two Northern Monk releases have distinct URLs.
+  const title = item.film ? item.name + " " + item.film.caption : item.name;
+  const slug = title.toLowerCase().replaceAll(".", "").replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+  return `/work/${slug}/`;
 }
 
 const playBadge = `<span class="play-badge" aria-hidden="true">
@@ -206,7 +213,6 @@ const playBadge = `<span class="play-badge" aria-hidden="true">
 </span>`;
 
 function workPage() {
-  const library = films.filter(f => !campaigns.some(c => c.film === f));
   const previews = new Set(["Lamborghini Urus", "Nike", "Samsung", "Heartwood Pub"]);
   return `<div class="work-archive">
     <section class="work-intro">
@@ -222,37 +228,59 @@ function workPage() {
       <a href="#films">Film library <sup>${library.length}</sup> ↓</a>
     </nav>
     <div class="work-stage">
-      <nav class="work-index" aria-label="Jump to campaign">
+      <nav class="work-index" aria-label="Campaign pages">
         <small>Campaigns <span>${campaigns.length}</span></small>
-        ${campaigns.map((p,i)=>`<a href="#case-${i+1}"><span>${number(i+1)}</span>${p.name}</a>`).join("")}
+        ${campaigns.map((p,i)=>`<a href="${workUrl(p)}"><span>${number(i+1)}</span>${p.name}</a>`).join("")}
         <div class="work-progress" aria-hidden="true"></div>
       </nav>
       <section class="work-stack" aria-label="Campaigns">
         ${campaigns.map((p,i)=>`<div class="work-anchor" id="case-${i+1}"></div>
         <article class="work-scene">
-          <${p.artwork ? "div" : "a "+destination(p,i)} class="work-poster" aria-label="${p.film ? "Play film — " : ""}${p.name}">
+          <a href="${workUrl(p)}" class="work-poster" aria-label="View ${p.name}">
             <div class="work-art"${p.film ? preview(p.film.image) : ""}>${campaignArt(p)}</div>
             <div class="work-meta"><span>${number(i+1)} / ${campaigns.length}</span>${p.category}</div>
             <div class="work-caption"><h2>${p.name}</h2>
               ${p.study ? `<div class="work-outcome"><div><strong>${p.study.value}</strong> ${p.study.metric}</div>
                 <span class="social-pill">View case study</span></div>` : ""}
-              ${p.film ? `<div class="work-outcome">${playBadge} Play film</div>` : ""}
+              ${!p.study ? '<div class="work-outcome"><span class="social-pill">View project</span></div>' : ""}
             </div>
-          </${p.artwork ? "div" : "a"}>
+          </a>
         </article>`).join("")}
       </section>
     </div>
     <section class="work-more" id="films">
       <div class="library-heading"><h2>Film <em>library</em></h2><a href="#case-1">Campaigns ↑</a></div>
-      <div class="shorts">${library.map(f=>`<article>
-        <a href="${f.href}" ${f.player ? `data-film="${f.player}"` : 'target="_blank" rel="noopener"'} aria-label="Watch ${f.name} · ${f.caption}">
-          <div class="frame"${previews.has(String(f.name)) ? preview(f.image) : ""}>
-            <img loading="lazy" src="${f.image}" alt="">
-            ${f.player ? playBadge : '<span class="play-badge" aria-hidden="true">↗</span>'}
+      <div class="shorts">${library.map(item=>`<article>
+        <a href="${workUrl(item)}" aria-label="View ${item.name} · ${item.category}">
+          <div class="frame"${previews.has(item.name) && item.film ? preview(item.film.image) : ""}>
+            ${campaignArt(item)}
           </div>
-          <div class="film-label"><h3>${f.name}</h3><p>${f.caption}</p></div></a></article>`).join("")}</div>
+          <div class="film-label"><h3>${item.name}</h3><p>${item.category}</p></div></a></article>`).join("")}</div>
     </section>
   </div>`;
+}
+
+function showcasePage(item: Campaign) {
+  const film = item.film;
+  const following = workItems[(workItems.indexOf(item)+1) % workItems.length];
+  const back = library.includes(item) ? "/work/#films" : "/work/#case-"+(campaigns.indexOf(item)+1);
+  return `<article class="portfolio" style="--accent:#acccff">
+    <section class="case-cover">
+      <div class="case-media"${film ? preview(film.image) : ""}>${campaignArt(item)}</div>
+      <div class="case-bar"><a href="${back}">← All work</a><small>${item.category}</small></div>
+      <div class="case-title"><h1>${item.name}</h1>
+        <div class="case-bar">
+          ${film?.player ? `<a class="case-open" href="${film.href}" data-film="${film.player}" aria-label="Play film — ${item.name}">${playBadge} Play film</a>` :
+            film ? `<a class="social-pill" href="${film.href}" target="_blank" rel="noopener">Watch on Frame.io</a>` :
+            '<a class="social-pill" href="/contact/">Start a project</a>'}
+          <a href="${workUrl(following)}">Next project →</a>
+        </div>
+      </div>
+    </section>
+    <a class="case-next" href="${workUrl(following)}">
+      ${campaignArt(following)}<small>Next project</small><h2>${following.name} ↗</h2>
+    </a>
+  </article>`;
 }
 
 function projectPage(project: typeof projects[number]) {
@@ -304,6 +332,7 @@ function projectPage(project: typeof projects[number]) {
 export function launchPage(path: string) {
   const service = services.find(s => path === "services/"+s.slug);
   const project = projects.find(p => path === "work/"+p.slug);
+  const item = workItems.find(c => workUrl(c) === "/"+path+"/");
   let title, body;
   const eyebrow = "101 Social &nbsp; / &nbsp; London, UK";
   if (path === "services") {
@@ -320,6 +349,9 @@ export function launchPage(path: string) {
   } else if (project) {
     title = project.name;
     body = projectPage(project);
+  } else if (item) {
+    title = item.name + " · " + item.category;
+    body = showcasePage(item);
   } else if (path === "about") {
     title = "About us";
     body = agencyPage();
@@ -347,10 +379,11 @@ export function launchPage(path: string) {
   return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${title} | 101 Social</title><link rel="icon" href="/101-icon.svg">${assets}
     ${path==="work" ? '<link rel="stylesheet" href="/work.css"><script defer src="/work.js"></script>' : ""}
-    ${project ? '<link rel="stylesheet" href="/portfolio.css"><script defer src="/portfolio.js"></script>' : ""}
+    ${project || item ? '<link rel="stylesheet" href="/portfolio.css">' : ""}
+    ${project ? '<script defer src="/portfolio.js"></script>' : ""}
     ${service || path==="services" || path==="about" ? '<link rel="stylesheet" href="/services.css">' : ""}
     <link rel="stylesheet" href="/cursor.css"><script defer src="/cursor.js"></script></head>
-    <body class="social-page"><div id="custom-cursor-circle" aria-hidden="true"></div>${header}<main class="launch">${service || project || path==="about" || path==="work" ? "" : `<small>${eyebrow}</small><h1>${title}</h1>`}${body}</main>${footer}${player}</body></html>`;
+    <body class="social-page"><div id="custom-cursor-circle" aria-hidden="true"></div>${header}<main class="launch">${service || project || item || path==="about" || path==="work" ? "" : `<small>${eyebrow}</small><h1>${title}</h1>`}${body}</main>${footer}${player}</body></html>`;
 }
 
 export function adaptMirror(html: string, home: boolean) {
@@ -370,7 +403,7 @@ export function adaptMirror(html: string, home: boolean) {
     <span class="n">(0${i+1})</span><h3>${s.name}</h3><div class="bt"><p class="s">${s.line}</p>
     <p class="d">${s.description}</p><span class="social-pill">Explore</span></div></a>`).join("");
   const slides = campaigns.map((p,i)=>`<article class="feature" ${i?"hidden":""}>
-    <a class="screen" ${destination(p,i)} aria-label="View ${p.name}" draggable="false">
+    <a class="screen" ${p.film ? `href="${p.film.href}" data-film="${p.film.player}"` : `href="${workUrl(p)}"`} aria-label="View ${p.name}" draggable="false">
     ${campaignArt(p)}<span class="watch social-pill">${p.film?"Watch film":"View work"}</span></a>
     <div class="score"><div><span class="cap">${p.category}</span><h3>${p.name}</h3></div>
     ${p.study ? `<div class="stat"><strong>${p.study.value}</strong><span>${p.study.metric}</span></div>` : ""}</div></article>`).join("");

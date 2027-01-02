@@ -41,11 +41,6 @@ body:has(#film-player[open]){overflow:hidden}
 .work-lead p{max-width:47ch;margin:0;font-size:clamp(17px,1.55vw,28px);text-wrap:pretty}
 .work-lead a{white-space:nowrap}
 .work-jumps,.library-heading,.film-label{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.work-archive .play-badge{
-  display:grid;place-items:center;width:64px;aspect-ratio:1;flex:none;border:1px solid #ffffffa8;
-  border-radius:50%;background:#14162055;color:white;backdrop-filter:blur(14px)
-}
-.work-archive a:is(:hover,:focus-visible) .play-badge{background:#205bf5;border-color:#799bff}
 .work-jumps .preview-toggle{color:white;padding:10px 16px;border:1px solid #fff7;border-radius:30px;font-size:14px;background:#10101d55}
 .preview-toggle:before{content:"Ⅱ";margin-right:10px}
 .preview-toggle[data-paused]:before{content:"▶"}
@@ -102,17 +97,14 @@ body:has(#film-player[open]){overflow:hidden}
 .work-more .frame img[src="/films/3.jpg"]{object-position:center 56%}
 .work-more article>a{display:block}
 .work-more .frame:after{content:"";position:absolute;inset:0;background:linear-gradient(30deg,#08091070,transparent 50%);pointer-events:none}
-.work-more .frame .play-badge{position:absolute;bottom:5%;left:4%;z-index:1}
 .work-more article:nth-child(5n+3){grid-column:1/-1}
 .work-more article:nth-child(5n+3) .frame{aspect-ratio:2.35}
 .work-more .film-label{align-items:baseline;margin-top:18px;flex-wrap:wrap;gap:6px 16px}
 .work-more .film-label h3{margin:0;font-size:clamp(24px,2.25vw,46px)}
 .work-more .film-label p{margin:0;font-size:clamp(14px,1.1vw,18px)}
-.work-poster[data-film] .work-outcome{justify-content:flex-start}
 .work-scene:has(.campaign-art) .work-poster{min-height:clamp(390px,67svh,720px)}
 .work-poster .campaign-art{padding-bottom:10%}
 .work-art:has(.campaign-art) img{object-position:center 55%}
-.work-scene .work-poster[data-film*="589375238"] .work-art{background:#0a0a0a}
 .work-more img[src="/films/5.jpg"]{opacity:0}
 .work-more .frame:has(img[src="/films/5.jpg"]){background:linear-gradient(115deg,#201823,#562045 52%,#12121e)}
 .work-more .frame:has(img[src="/films/5.jpg"]):before{content:"Lost Keys";position:absolute;inset:0;display:grid;place-items:center;font:italic clamp(38px,4vw,80px) Georgia,serif}
@@ -133,13 +125,11 @@ body:has(#film-player[open]){overflow:hidden}
   .work-more .library-heading a{font-size:14px}
   .launch .work-more .shorts{grid-template-columns:1fr}
   .work-more .frame,.work-more article:nth-child(5n+3) .frame{aspect-ratio:1.42}
-  .work-more .frame .play-badge{width:50px}
   .work-more .film-label{margin-top:14px}
   .work-more .film-label p{width:100%}
   .launch .work-poster{padding:21px;min-height:clamp(435px,72svh,690px)}
   .work-caption h2{font-size:clamp(34px,9vw,60px)}
   .work-outcome{align-items:start;flex-direction:column;gap:14px;padding-top:16px;margin-top:18px}
-  .work-poster[data-film] .work-outcome{flex-direction:row;align-items:center}
   .work-meta{gap:9px}
   .work-meta span{padding:7px 10px;white-space:nowrap}
   .work-more .shorts{margin-top:32px}
@@ -156,8 +146,6 @@ body:has(#film-player[open]){overflow:hidden}
   .work-fan:hover>span:first-child{translate:-12% 0}
   .work-fan:hover>span:nth-child(2){translate:12% 0}
   .work-fan:hover>span:last-child{translate:0 -8%}
-  .work-archive .play-badge{transition:scale .55s var(--ease),background .45s,border-color .45s}
-  .work-archive a:is(:hover,:focus-visible) .play-badge{scale:1.1}
   .work-lead{animation:work-rise .8s .4s var(--ease) backwards}
   .work-scene.fits{position:sticky;top:var(--pin)}
   .work-scene.fits .work-poster{

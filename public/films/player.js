@@ -136,7 +136,7 @@ document.addEventListener('click', event => {
   event.preventDefault()
   filmDialog.querySelector('a').href = link.href
   filmFrame.title = link.getAttribute('aria-label') || 'Campaign film'
-  const poster = link.querySelector('img') || link.closest('.work-intro')?.querySelector('img')
+  const poster = link.querySelector('img') || link.closest('.case-cover')?.querySelector('img')
   filmDialog.classList.toggle('portrait-film', !!poster && poster.naturalHeight > poster.naturalWidth)
   const title = filmDialog.querySelector('.player-title')
   if (title) title.textContent = filmFrame.title.replace(/^(Play film — |Watch |Play )/, '')

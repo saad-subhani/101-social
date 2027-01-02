@@ -11,6 +11,14 @@ body:has(dialog[open]){overflow:hidden}
 }
 .case-media,.case-media:after{position:absolute;inset:0}
 .case-media{z-index:-1}
+.case-media .campaign-art{padding-bottom:12%}
+.case-media .campaign-art img{height:70%;object-fit:cover;mix-blend-mode:screen;padding:0}
+.case-media:has(img[src="/films/5.jpg"]){background:linear-gradient(115deg,#201823,#562045 52%,#12121e)}
+.case-media img[src="/films/5.jpg"]{opacity:0}
+.case-media:has(img[src="/films/5.jpg"]):before{content:"Lost Keys";position:absolute;inset:0;display:grid;place-items:center;font:italic 12vw Georgia,serif}
+.case-cover+.case-next{margin-top:var(--space)}
+.case-next .campaign-art{z-index:-1;filter:brightness(.38)}
+.case-next .campaign-art img{filter:none;mix-blend-mode:screen;z-index:0}
 .case-media img,.case-story img,.case-next img{display:block;width:100%;height:100%;object-fit:cover}
 .case-media img{object-position:50% 42%}
 .case-media[data-reel] img,.case-media[data-reel] video{object-fit:contain;background:#000}
